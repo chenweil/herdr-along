@@ -468,9 +468,10 @@ export default class Spaces extends View {
       .when(on, (el) => el.bg(t.raised))
       .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
       .on_click(() => (this.listed.has(k.address) ? run("pane.focus", { terminal: k.address }) : run("terminal.peek", { terminal: k.address })))
+      // 树线全是直角：竖线一行到底，└ ├ 在行中（y=11）接一道横线，不拐圆角。
       .children(s.lines.map(l => div().self_start().mt(-4).w(9).h(15).mr(4).flex_none()
         .when(Boolean(l), el => el.border_l(1.5).border_color(t.input))
-        .when(l === "└" || l === "├", el => el.border_b(1.5).rounded_bl(6))))
+        .when(l === "└" || l === "├", el => el.border_b(1.5).border_color(t.input))))
       .when(Boolean(pic), el => el.child(div().mr(7).child(pic)))
       .child(div().flex_1().min_w(0).truncate().text_color(stateColor(t, st)).child(k.name || k.template || k.program?.name || k.address.split("/").pop()))
       .child(this.agentStatus(t, { status: st }));
@@ -499,8 +500,9 @@ export default class Spaces extends View {
       // 树线：一根竖线从 space 行垂下，每行再一道横线连到图标，像树一样。
       // 位置对齐 space 行的图标中心（从行左边缘往左推 10）。`last` 为 null
       // 时不画线（Elsewhere 分组直接列 agent）；最后一行用 └ 收尾。
+      // 竖线与横线都是 1px 的直角相接，不设圆角。
       .when(last !== null, el => el.child(div().absolute().left(tree ? -5 : -10).top(0).when(last, d => d.h(11)).when(!last, d => d.bottom(0)).w(1).bg(t.border)))
-      .when(last !== null, el => el.child(div().absolute().left(tree ? -5 : -10).top(10.5).w(7).h(1).bg(t.border)))
+      .when(last !== null, el => el.child(div().absolute().left(tree ? -5 : -10).top(10.5).w(16).h(1).bg(t.border)))
       .role("list_box_option")
       .aria_selected(on)
       .when(on, (el) => el.bg(t.selected))
@@ -558,8 +560,15 @@ export default class Spaces extends View {
     const rows = [];
     for (let i = 0; i < list.length; i++) {
       const a = list[i];
-      rows.push(this.agentRow(t, a, tree, undefined, i === list.length - 1));
-      if (!this.agentFolded.has(a.address)) for (const s of a.kids ?? []) rows.push(this.subRow(t, s, pl));
+      const kids = this.agentFolded.has(a.address) ? [] : (a.kids ?? []);
+      rows.push(v_flex()
+        .relative()
+        .flex_none()
+        .when(kids.length > 0, el => el.child(div().absolute().left(tree ? 41 : 22).top(22).bottom(0).w(1).bg(t.border)))
+        .children([
+          this.agentRow(t, a, tree, undefined, i === list.length - 1 && kids.length === 0),
+          ...kids.map((s) => this.subRow(t, s, pl)),
+        ]));
     }
     return rows;
   }

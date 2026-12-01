@@ -2,6 +2,12 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.17 - 2026-12-02
+
+- Space agent groups keep the parent connector running beside their sub-agent
+  rows, so the vertical line no longer breaks after the parent row. The branch
+  reaches the parent content instead of stopping short before its icon.
+
 ## 0.4.16 - 2026-11-28
 
 - The Machines dialog joins the muted rule: "enable / disable", a machine's
