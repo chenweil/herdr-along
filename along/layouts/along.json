@@ -53,6 +53,17 @@
               "content": {
                 "mod": "along-spaces"
               }
+            },
+            {
+              "id": "hflow",
+              "type": "block",
+              "size": {
+                "px": 236
+              },
+              "min": 0,
+              "content": {
+                "mod": "hflow-status"
+              }
             }
           ]
         }

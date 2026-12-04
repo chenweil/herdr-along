@@ -2,6 +2,13 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.18 - 2026-12-04
+
+- `window()` may be null during checks, so the Spaces refresh skips its active
+  window check when there is no window. Compatible with herdr-app 0.1.19's
+  layout changes and 0.1.20's fullscreen edge-bar fix (core 0.1.23, TUI v0.9.5).
+  The layout also carries the local `hflow-status` block.
+
 ## 0.4.17 - 2026-12-02
 
 - Space agent groups keep the parent connector running beside their sub-agent
