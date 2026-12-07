@@ -1,7 +1,7 @@
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import * as fs from "fs/promises";
-import { appHome, closeOverlay, openOverlay, props, setShared, shared, theme, exec } from "herdr";
+import { appHome, closeOverlay, openOverlay, props, setShared, shared, theme, exec, window } from "herdr";
 
 const STORE = "along.machines.disabled";
 
@@ -59,7 +59,7 @@ export default class AlongMachines extends View {
     this.refresh(cx);
     // A machine added through the machine-add dialog should appear here when it
     // closes, without closing and reopening this one: look again while shown.
-    cx.timer.every(2000, (cx) => this.refresh(cx));
+    cx.timer.every(2000, (cx) => { if (window()?.visible) this.refresh(cx); });
   }
 
   async list() {

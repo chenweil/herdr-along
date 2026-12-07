@@ -1,7 +1,7 @@
 // Modified from herdr-app's defaults/mods/changes/main.js. See ../../NOTICE.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar, v_virtual_list } from "gpui-base";
-import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, openOverlay } from "herdr";
+import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, openOverlay } from "herdr";
 
 // A Windows path, however it was written: the shell says "C:\x", git "C:/x".
 const windows = (p) => p.includes("\\") || /^[A-Za-z]:/.test(p);
@@ -51,7 +51,7 @@ export default class Changes extends View {
     this.input.on("focus", (_e, cx) => { this.typing = true; cx.notify(); });
     this.input.on("blur", (_e, cx) => { this.typing = false; cx.notify(); });
     this.refresh(cx);
-    cx.timer.every(10000, (cx) => this.refresh(cx));
+    cx.timer.every(10000, (cx) => { if (window()?.visible) this.refresh(cx); });
   }
 
   watch(root, cx) {

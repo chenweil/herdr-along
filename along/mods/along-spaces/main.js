@@ -194,13 +194,13 @@ export default class Spaces extends View {
     this.agentPrograms = new Set();
     this.loadAgentPrograms(cx);
     this.refreshMachines(cx);
-    cx.timer.every(15000, cx => this.refreshMachines(cx));
+    cx.timer.every(15000, cx => { if (window()?.visible) this.refreshMachines(cx); });
     // The table can change while the window is open (a new agent CLI added by
     // hand), so the list is read again now and then. The app answers from a
     // minute-long cache, so this rarely costs a shell.
-    cx.timer.every(45000, cx => this.loadAgentPrograms(cx));
+    cx.timer.every(45000, cx => { if (window()?.visible) this.loadAgentPrograms(cx); });
     // Refresh only when the refs could have changed (see `due`).
-    cx.timer.every(250, (cx) => this.checkNew(cx));
+    cx.timer.every(250, (cx) => { if (window()?.visible) this.checkNew(cx); });
   }
 
   loadAgentPrograms(cx) {

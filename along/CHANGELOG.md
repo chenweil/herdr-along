@@ -2,6 +2,15 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.19 - 2026-12-07
+
+- Timers stop while the window is hidden (`window()?.visible`): Files, Changes,
+  Machines, the agent list and Spaces no longer re-list folders, run `git
+  status` or poll machines in the background. Each resumes on its next tick
+  after the window is shown again.
+- The Files preview no longer pins `font_size: 12`, so it follows the app's
+  zoom like the rest of the editor.
+
 ## 0.4.18 - 2026-12-04
 
 - `window()` may be null during checks, so the Spaces refresh skips its active
