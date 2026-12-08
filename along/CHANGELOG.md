@@ -2,6 +2,12 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.20 - 2026-12-09
+
+- The layout carries its own thumbnail: `layouts/along.svg` draws the window
+  in the Ink palette, and the root's `preview` field points Settings at it.
+  The along card shows the drawn window instead of a plain frame.
+
 ## 0.4.19 - 2026-12-07
 
 - Timers stop while the window is hidden (`window()?.visible`): Files, Changes,

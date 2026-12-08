@@ -23,7 +23,7 @@ Two packages, one repo:
 
 | Folder | Kind | Version | What it is |
 | --- | --- | --- | --- |
-| [`along/`](along/) | layout | 0.4.19 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
+| [`along/`](along/) | layout | 0.4.20 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
 | [`along-panels/`](along-panels/) | mod | 0.3.0 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
 
 Each folder has its own `RECIPE.md` (the brief another agent builds it from)
@@ -52,7 +52,7 @@ Read ~/.config/herdr-app/AGENTS.md, then add this mod:
 https://github.com/chenweil/herdr-along/tree/main/along-panels
 ```
 
-By hand: copy `along/layouts/along.json` into `~/.config/herdr-app/layouts/`
+By hand: copy `along/layouts/` (`along.json` and its `along.svg` thumbnail) into `~/.config/herdr-app/layouts/`
 and each folder in `along/mods/` into `~/.config/herdr-app/mods/`, then
 restart Herdr and switch to the `along` layout. For the panels alone, copy
 `along-panels/mods/` into `~/.config/herdr-app/mods/` instead and add a block

@@ -1,6 +1,7 @@
 {
   "id": "root",
   "type": "row",
+  "preview": "layouts/along.svg",
   "titlebar": "none",
   "terminal_menu": "along-pane-menu",
   "traffic_lights": [

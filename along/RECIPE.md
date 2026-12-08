@@ -214,8 +214,8 @@ button, and Float controls and click-to-rename names in pane headers.
 
 - **The layout**, `layouts/along.json`: a copy of the shipped `main` tree with
   `titlebar: "none"`, `terminal_menu: "along-pane-menu"`, `traffic_lights:
-  [12, 16]`, `terminal_padding: [14, 12]` and a 1px `border` divider. Its
-  right column is `hidden: true`,
+  [12, 16]`, `terminal_padding: [14, 12]`, `preview: "layouts/along.svg"` and
+  a 1px `border` divider. Its right column is `hidden: true`,
   368px, min 280, max 900, and holds a `stack` with `active: "files"` and two
   blocks, `content: { mod: "along-files" }` and `content: { mod:
   "along-changes" }`. The tab bar points at `along-tabs` and the pane header
@@ -223,6 +223,12 @@ button, and Float controls and click-to-rename names in pane headers.
   shipped mods:
   `along-chrome` (brand), `along-spaces` (spaces with their agents), `pane`,
   `workspace-status`.
+- **The thumbnail**, `layouts/along.svg`: 320×200, the whole window drawn in
+  the Ink palette (canvas `#0c0e10`, chrome `#17191c`, surface `#1f252d`,
+  accent `#3b82f6`, state colours from `along-spaces`), with the sidebar's
+  space rows and their agent dots, one tab, the focused pane with its header
+  and two terminal lines, and the Files panel's tree. Shapes only — no text,
+  so it still reads at card size.
 - **Eleven mods**, all `"place": "none"` so only the layout decides where they
   show:
   - `along-chrome/` — the shipped `workspace-chrome` mod with a Settings
