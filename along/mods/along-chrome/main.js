@@ -5,7 +5,7 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { theme, run, window, shared, setShared, updates, layout, openOverlay } from "herdr";
+import { theme, run, window, shared, setShared, updates, layout, settings, openOverlay } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -18,9 +18,6 @@ function find(node, id) {
 
 // The sidebar's rail goes by its width, not a flag: dragging its edge narrows it too.
 const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
-// 品牌行要放得下名字和右侧三个按钮（设置、搜索、折叠）；比这窄时名字被挤、
-// 按钮也会被裁，所以三个按钮收进一个 "⋯" 菜单。
-const BAR_MIN = 236;
 
 // To the rail (on macOS wide enough for the traffic lights), or back to the width it had.
 function toggleSidebar() {
@@ -40,11 +37,29 @@ export default class AlongChrome extends View {
   }
   render() {
     const t = theme();
+    const root = layout();
     const collapsed = narrow();
-    const width = find(layout(), "sidebar")?.size?.px ?? Infinity;
-    const tight = !collapsed && width < BAR_MIN;
+    const width = find(root, "sidebar")?.size?.px ?? Infinity;
+    const w = window();
+    // macOS draws its window buttons over the layout. Layout px shrink with zoom
+    // while the buttons don't, so pad in window px and convert back — a fixed
+    // 76 overlaps the green button below zoom 1.
+    const pad = collapsed ? 6
+      : w?.platform === "macos" && w.titlebar === "none" && !w.fullscreen && root?.traffic_lights
+        ? Math.max(14, (root.traffic_lights[0] + 64) / settings().zoom)
+        : 14;
+    // The row is [brand][controls] with a 4px gap and 10px right padding. Fold
+    // the three buttons into "⋯" as soon as they'd squeeze the name away, then
+    // drop the name, then the icon, as the sidebar narrows.
+    const GAP = 4, BTN = 26, PR = 10, NAME = 72, ICON = 20;
+    const three = BTN * 3 + GAP * 3, one = BTN + GAP;
+    const inner = width - pad - PR;
+    const tight = !collapsed && inner - three < NAME;
+    const room = inner - (tight ? one : three);
+    const showText = !collapsed && room >= NAME;
+    const showIcon = !collapsed && room >= ICON;
     const ready = div().size(6).rounded_full().bg(t.accent);
-    const settings = div().id("settings").relative().size(26).flex_none().flex().items_center().justify_center().rounded(6).role("button").accessibility_label("Settings").text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
+    const settingsButton = div().id("settings").relative().size(26).flex_none().flex().items_center().justify_center().rounded(6).role("button").accessibility_label("Settings").text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(() => run("app.settings"))
       .child(svg("mods/workspace-chrome/settings.svg").size(15))
       .when(Boolean(updates().app.ready), el => el.child(ready.absolute().top(5).right(6)));
@@ -64,10 +79,11 @@ export default class AlongChrome extends View {
         ] } },
       });
     });
-    return h_flex().size_full().bg(t.chrome).pl(collapsed ? 6 : 14).pr(10).gap(4).items_center().text_size(13.5)
-      .when(window()?.platform === "macos" && !window()?.fullscreen && !collapsed, el => el.pl(76))
-      .when(!collapsed, el => el.child(h_flex().flex_1().min_w(0).gap(8).items_center().child(image("frame/welcome/herdr.png").size(20).rounded(5)).child(div().font_semibold().truncate().text_color(t.foreground).child("Herdr"))))
-      .when(!collapsed && !tight, el => el.child(settings))
+    return h_flex().size_full().bg(t.chrome).pl(pad).pr(PR).gap(GAP).items_center().text_size(13.5)
+      .when(showIcon, el => el.child(h_flex().flex_1().min_w(0).gap(8).items_center()
+        .child(image("frame/welcome/herdr.png").size(20).rounded(5))
+        .when(showText, el => el.child(div().font_semibold().truncate().text_color(t.foreground).child("Herdr")))))
+      .when(!collapsed && !tight, el => el.child(settingsButton))
       .when(!collapsed && !tight, el => el.child(this.button("search", svg("mods/workspace-chrome/search.svg").size(15), "Search", () => run("mod.open", { name: "picker" }))))
       .when(tight, el => el.child(more))
       // On the macOS rail the traffic lights fill the row; the agents list's » unfolds it.

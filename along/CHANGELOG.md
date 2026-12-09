@@ -2,6 +2,14 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.21 - 2026-12-09
+
+- The brand row pads past the macOS window buttons in window px ÷ zoom, so the
+  Herdr icon no longer sits under the green button at zooms below 1.
+- The brand row tiers as the sidebar narrows: icon and name, then the icon
+  alone, then nothing in the rail. The three buttons fold into `⋯` once they
+  would squeeze the name, using the same width budget.
+
 ## 0.4.20 - 2026-12-09
 
 - The layout carries its own thumbnail: `layouts/along.svg` draws the window

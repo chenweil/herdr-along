@@ -234,9 +234,12 @@ button, and Float controls and click-to-rename names in pane headers.
   - `along-chrome/` — the shipped `workspace-chrome` mod with a Settings
     button in the brand row, left of the search button; it carries the
     update-ready dot the footer's Settings row used to show. There is no
-    footer: adding a machine lives in the Machines dialog now. Below 236px of
-    sidebar (but above the 160px rail) the three buttons fold into one `⋯`
-    that opens `along-menu` with the same three actions.
+    footer: adding a machine lives in the Machines dialog now. The row pads
+    past the macOS window buttons in window px ÷ zoom, so the icon never
+    sits under the green button. As the sidebar narrows, the three buttons
+    fold into one `⋯` (which opens `along-menu` with the same actions) once
+    they would squeeze the name, then the name drops leaving only the icon,
+    then the rail hides the brand.
   - `along-pane/` — the shipped `pane` header mod plus a Float button and an
     in-place rename input: the name it shows is `shared("along.names")`'s
     entry for the pane, else the program's or the terminal's own. It probes
