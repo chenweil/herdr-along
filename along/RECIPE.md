@@ -29,6 +29,11 @@ button, and Float controls and click-to-rename names in pane headers.
   28px status bar.
   On the right, a panel column 368px wide (min 280, max 900), hidden until a
   panel is opened, holding Files and Changes as a stack with Files in front.
+  `hflow` is an unfinished extra: it adds a third stack child and a sidebar
+  board under the spaces list. The layout declares one `hflow` switch option,
+  off by default, that shows the board; the board's 进度图 button opens and
+  closes the progress panel. With the switch off the shipped layout needs no
+  `hflow` mods to look right.
   Terminals get 14px of horizontal and 12px of vertical padding, and panes
   are 10px-radius cards with a 1px border that turns into the accent color
   when focused. A floated pane's window repeats that accent border and

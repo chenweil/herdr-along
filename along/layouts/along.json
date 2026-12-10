@@ -1,6 +1,26 @@
 {
   "id": "root",
   "type": "row",
+  "options": {
+    "hflow": {
+      "kind": "switch",
+      "label": "hflow",
+      "description": "The hflow board in the sidebar. Its 进度图 button opens and closes the progress panel. Unfinished, so off by default.",
+      "default": false,
+      "set": {
+        "on": {
+          "hflow": {
+            "hidden": false
+          }
+        },
+        "off": {
+          "hflow": {
+            "hidden": true
+          }
+        }
+      }
+    }
+  },
   "preview": "layouts/along.svg",
   "titlebar": "none",
   "terminal_menu": "along-pane-menu",
@@ -58,6 +78,7 @@
             {
               "id": "hflow",
               "type": "block",
+              "hidden": true,
               "size": {
                 "px": 236
               },
@@ -124,7 +145,7 @@
             {
               "id": "panel",
               "type": "column",
-              "hidden": false,
+              "hidden": true,
               "size": {
                 "px": 368
               },
@@ -134,7 +155,7 @@
                 {
                   "id": "panel-body",
                   "type": "stack",
-                  "active": "hflow-progress",
+                  "active": "files",
                   "children": [
                     {
                       "id": "files",

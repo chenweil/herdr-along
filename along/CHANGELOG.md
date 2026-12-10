@@ -2,6 +2,15 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.23 - 2026-12-10
+
+- The `hflow` part of the layout is now off by default: its sidebar board and
+  the `hflow-progress` panel start hidden, so a copy without the `hflow` mods
+  shows nothing empty. A `hflow` switch in Settings > Look (the layout's
+  options) shows the board; the board's 进度图 button opens the progress panel
+  and closes it again, and it owns that panel's visibility, so the switch
+  leaves the panel alone.
+
 ## 0.4.22 - 2026-12-10
 
 - The layout source now carries the local `hflow-progress` block in
