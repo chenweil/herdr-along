@@ -2,6 +2,14 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.22 - 2026-12-10
+
+- The layout source now carries the local `hflow-progress` block in
+  `panel-body` (stack active, panel shown), matching the hand-applied
+  installed layout. Copying `along/layouts/` into `~/.config/herdr-app/`
+  no longer drops the progress panel; the block needs the `hflow-progress`
+  mod installed (missing mod renders an empty block, not an error).
+
 ## 0.4.21 - 2026-12-09
 
 - The brand row pads past the macOS window buttons in window px ÷ zoom, so the

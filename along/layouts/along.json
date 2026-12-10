@@ -124,7 +124,7 @@
             {
               "id": "panel",
               "type": "column",
-              "hidden": true,
+              "hidden": false,
               "size": {
                 "px": 368
               },
@@ -134,7 +134,7 @@
                 {
                   "id": "panel-body",
                   "type": "stack",
-                  "active": "files",
+                  "active": "hflow-progress",
                   "children": [
                     {
                       "id": "files",
@@ -148,6 +148,13 @@
                       "type": "block",
                       "content": {
                         "mod": "along-changes"
+                      }
+                    },
+                    {
+                      "id": "hflow-progress",
+                      "type": "block",
+                      "content": {
+                        "mod": "hflow-progress"
                       }
                     }
                   ]
