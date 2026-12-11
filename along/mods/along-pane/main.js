@@ -9,7 +9,11 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, v_flex, Popover, InputState, Input } from "gpui-base";
-import { panes, props, run, openOverlay, closeOverlay, theme, home, layout, spaces, focused, shared, setShared, notify } from "herdr";
+import { panes, props, run, openOverlay, closeOverlay, theme, home, layout, spaces, focused, shared, setShared, notify, settings } from "herdr";
+
+const FLOAT_WIDTH = 1200;
+const FLOAT_HEIGHT = 1100;
+const FLOAT_MAX_HEIGHT_FRACTION = 0.8;
 
 // 头部宽度小于这个值就把按钮收进一个「⋯」菜单：按钮条太宽时会撞上
 // app 画在 pane 顶边中央的拖拽把手（grip），窄 pane 里点不到按钮。
@@ -218,6 +222,9 @@ export default class Pane extends View {
   float(p, cx) {
     const terminal = p.terminal;
     if (!terminal) return;
+    // The viewport is in window pixels; the overlay size is in layout pixels.
+    const viewport = window.viewport_size();
+    const zoom = settings().zoom;
     const pending = shared("along.floats.pending") && typeof shared("along.floats.pending") === "object"
       ? shared("along.floats.pending")
       : {};
@@ -229,8 +236,8 @@ export default class Pane extends View {
         overlay = openOverlay({
           kind: "window",
           key: `along-float-${terminal}`,
-          width: 640,
-          height: 440,
+          width: Math.min(FLOAT_WIDTH, viewport.width / zoom),
+          height: Math.min(FLOAT_HEIGHT, viewport.height * FLOAT_MAX_HEIGHT_FRACTION / zoom),
           layout: {
             id: "along-float",
             type: "column",

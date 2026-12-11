@@ -8,7 +8,7 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.18. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.24. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -36,8 +36,10 @@ button, and Float controls and click-to-rename names in pane headers.
   `hflow` mods to look right.
   Terminals get 14px of horizontal and 12px of vertical padding, and panes
   are 10px-radius cards with a 1px border that turns into the accent color
-  when focused. A floated pane's window repeats that accent border and
-  10px radius around the float bar and terminal.
+  when focused. A floated pane opens up to 1200px wide by 1100px tall. Its
+  width fits the main window and its height never exceeds 80% of the available
+  height when opened. It repeats the accent border and 10px radius around the
+  float bar and terminal.
 - **The Files panel.** A rounded 10px card on the theme background with a 1px
   border and 13px text. Header 42px: "Files" in semibold and the shown
   folder's name — or, while a file is open, that file's path — right-aligned in

@@ -2,6 +2,18 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.24 - 2026-12-11
+
+- Sync the standalone panels with the Along layout, keeping a Machines button
+  in both panel headers. The Machines dialog now offers “+ Add machine” and
+  refreshes every two seconds while the app is visible.
+- Changes stages paths from the displayed file list instead of using `git add -A`.
+  Its Commit button shows the count for multiple files and is disabled for an
+  empty list. Anything already staged is still included in the commit.
+- Files previews follow the app zoom, and the back button has a screen-reader
+  label. Files and Changes skip timed refreshes while the app is hidden.
+  The popup menu can now run named Herdr actions as well as copy paths.
+
 ## 0.3.0 - 2026-11-04
 
 - Disabled machines stay in the list across dialog opens, and toggling two

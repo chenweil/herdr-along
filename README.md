@@ -23,8 +23,8 @@ Two packages, one repo:
 
 | Folder | Kind | Version | What it is |
 | --- | --- | --- | --- |
-| [`along/`](along/) | layout | 0.4.20 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
-| [`along-panels/`](along-panels/) | mod | 0.3.0 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
+| [`along/`](along/) | layout | 0.4.24 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
+| [`along-panels/`](along-panels/) | mod | 0.4.24 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
 
 Each folder has its own `RECIPE.md` (the brief another agent builds it from)
 `preview.png`, `VERSION` and `CHANGELOG.md`. Neither folder is installed by
@@ -80,8 +80,9 @@ files:
   (`hc machine add`, then `hc machine ls` every two seconds while the dialog is
   open).
 - `readTextFile` for the previews, inside the focused pane's folder.
-- **The Changes panel commits.** Its Commit button runs `git add -A` and
-  `git commit -m <message>` in the repository root.
+- **The Changes panel commits.** Its Commit button stages the paths in the
+  displayed list with `git add -- <paths>`, then runs `git commit -m <message>`
+  in the repository root. Anything you already staged is also committed.
 
 Nothing here uses the network.
 

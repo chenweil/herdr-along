@@ -4,7 +4,7 @@ The Files and Changes panels from Along, with a right-click menu that copies a f
 
 ![Along panels](preview.png)
 
-Version 0.3.0. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.24. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along panels from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -56,14 +56,16 @@ sees it in a personal layout.
   closes.
 - Path separators follow the platform: `/` on macOS and Linux, `\` on
   Windows.
-- Files follows the focused pane's folder, reloads every 10 seconds and when
-  the folder changes on disk, and remembers which folders are expanded per
-  space. Clicking a folder expands it, clicking a file shows a read-only
-  preview with syntax coloring, and "←" goes back to the list.
-- Changes lists the repository's uncommitted files and shows the selected
-  file's diff. Clicking a row opens its diff, clicking it again closes it.
-- "Machines" opens the dialog from either panel header. It reads the machines
-  herdr-core knows with `hc machine ls --json`. "Disable" removes the machine
+- Files follows the focused pane's folder, refreshes on disk changes, and
+  remembers expanded folders per space. Its read-only preview follows the app
+  zoom, and "←" goes back to the list. Files and Changes also refresh every
+  10 seconds while the app window is visible.
+- Changes lists the repository's uncommitted files. Clicking a row opens its
+  diff; clicking it again closes it. The Commit button shows the file count
+  when there is more than one and is disabled when the list is empty.
+- "Machines" opens the dialog from either panel header. “+ Add machine” opens
+  Herdr's machine-add dialog. The list refreshes from `hc machine ls --json`
+  every two seconds while the app window is visible. "Disable" removes the machine
   with `hc machine rm` and keeps its profile in local storage; "Enable" adds
   it back with `hc machine add` and the saved target and session.
 - Nothing animates, and the panels show no agent status.
@@ -101,9 +103,9 @@ sees it in a personal layout.
 ## Watch out
 
 - **The Changes panel writes to your repository.** Its Commit button runs
-  `git add -A` and then `git commit -m <message>` in the repository root, so
-  it stages everything, not only the rows you looked at. Drop the commit bar
-  if you don't want that.
+  `git add -- <paths>` for the displayed list (not just the selected row),
+  then `git commit -m <message>`. Anything already staged is also committed.
+  Drop the commit bar if you don't want that.
 - The Machines dialog runs `hc` and can remove machines from herdr-core. A
   disabled machine's spaces disappear from the window until it is enabled
   again; its terminals keep running in the core.

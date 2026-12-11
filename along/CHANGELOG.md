@@ -2,6 +2,12 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.24 - 2026-12-11
+
+- Floating a pane now opens a window up to 1200 × 1100 instead of 640 × 440.
+  It uses at most 80% of the main window's height at any zoom, leaving some
+  of the workspace visible.
+
 ## 0.4.23 - 2026-12-10
 
 - The `hflow` part of the layout is now off by default: its sidebar board and
