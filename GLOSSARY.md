@@ -35,6 +35,9 @@ _Avoid_: Source record, float metadata
 The main-layout **Pane** beside which a returning **Float** splits — chosen from the currently focused **Pane**, else the last clicked **Pane** in that **Tab**, else a surviving neighbor from the **Float Origin**.
 _Avoid_: Landing pane, restore target
 
+**Host Seam**:
+The narrow adapter object injected into a pure logic module (such as `createFloat(host)`) that wraps Herdr runtime calls (`run`, `panes`, `spaces`, `shared`, `openOverlay`, etc.), letting production and in-memory tests exercise the same interface without `node:vm`.
+
 ### Agents
 
 **Agent**:

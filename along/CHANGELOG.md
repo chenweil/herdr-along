@@ -2,6 +2,13 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.25 - 2026-12-14
+
+- Consolidate the float lifecycle into `along-pane`: remove the separate
+  `along-float` mod, render the float bar from `along-pane` (`mode: "float"`),
+  and move sizing, neighbor probing, parking, target memory, and directional
+  return into a pure `along-pane/float.js` module behind an injected host seam.
+
 ## 0.4.24 - 2026-12-11
 
 - Floating a pane now opens a window up to 1200 × 1100 instead of 640 × 440.

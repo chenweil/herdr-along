@@ -23,8 +23,8 @@ Two packages, one repo:
 
 | Folder | Kind | Version | What it is |
 | --- | --- | --- | --- |
-| [`along/`](along/) | layout | 0.4.24 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
-| [`along-panels/`](along-panels/) | mod | 0.4.24 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
+| [`along/`](along/) | layout | 0.4.25 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
+| [`along-panels/`](along-panels/) | mod | 0.4.25 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
 
 Each folder has its own `RECIPE.md` (the brief another agent builds it from)
 `preview.png`, `VERSION` and `CHANGELOG.md`. Neither folder is installed by

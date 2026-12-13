@@ -8,7 +8,7 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.24. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.25. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -130,8 +130,8 @@ button, and Float controls and click-to-rename names in pane headers.
   On a light surface the same hues come as dark ink — working `#146b30`, done
   `#2a7a2e`, blocked `#855700`, error `#c62a2a`, idle `#636a74` — because
   the bright hues sit at 1.7 to 2.8:1 on white; the background's own
-  brightness picks the set. The same helper is copied into `along-pane`,
-  `along-spaces` and `along-float` (each mod loads on its own).
+  brightness picks the set. The same helper is copied into `along-pane` and
+  `along-spaces` (each mod loads on its own).
   The numbers are picked by contrast, not by eye: an agent's name *is* written
   in its state colour, so every hue has to clear AA's 4.5:1 on the surfaces it
   lands on. The dark set clears 4.5:1 on the panel background (6.4 to 10.8:1),
@@ -236,7 +236,7 @@ button, and Float controls and click-to-rename names in pane headers.
   space rows and their agent dots, one tab, the focused pane with its header
   and two terminal lines, and the Files panel's tree. Shapes only — no text,
   so it still reads at card size.
-- **Eleven mods**, all `"place": "none"` so only the layout decides where they
+- **Ten mods**, all `"place": "none"` so only the layout decides where they
   show:
   - `along-chrome/` — the shipped `workspace-chrome` mod with a Settings
     button in the brand row, left of the search button; it carries the
@@ -247,35 +247,33 @@ button, and Float controls and click-to-rename names in pane headers.
     fold into one `⋯` (which opens `along-menu` with the same actions) once
     they would squeeze the name, then the name drops leaving only the icon,
     then the rail hides the brand.
-  - `along-pane/` — the shipped `pane` header mod plus a Float button and an
-    in-place rename input: the name it shows is `shared("along.names")`'s
-    entry for the pane, else the program's or the terminal's own. It probes
-    the pane's neighbors with `pane.focus` + `pane.go` (left, up,
-    right, down), records them with the source space and tab in
-    `shared("along.floats.origins")`, then parks the pane's terminal with
-    `terminal.park` (the terminal keeps running without a pane) and opens a
-    `kind: "window"` overlay whose layout holds the along-float bar and a
-    `{ terminal }` block. The layout root carries the pane's selected look:
-    `border: { width: 1, color: "accent" }` and `radius: 10`, so the float
-    reads as the focused pane. Main-pane clicks record the current target by tab
-    in `shared("along.floats.targets")`. Herdr does not expose a reliable
-    dragged-overlay rectangle or all pane rectangles, so Along deliberately
-    does not infer a drop target from the float's visual position.
+  - `along-pane/` — both the pane header (default props) and the floating
+    window's bar (`props: { mode: "float", terminal }`), split into a thin
+    GPUI view (`main.js`) and a pure Float lifecycle module (`float.js`).
+    In header mode it adds a Float button and an in-place rename input: the
+    name it shows is `shared("along.names")`'s entry for the pane, else the
+    program's or the terminal's own. Floating probes the pane's neighbors
+    with `pane.focus` + `pane.go` (left, up, right, down), records them with
+    the source space and tab in `shared("along.floats.origins")`, parks the
+    pane's terminal with `terminal.park` (the terminal keeps running without
+    a pane), and opens a `kind: "window"` overlay whose layout holds
+    `along-pane` in float mode and a `{ terminal }` block. The layout root
+    carries the pane's selected look: `border: { width: 1, color: "accent" }`
+    and `radius: 10`, so the float reads as the focused pane. Main-pane
+    clicks record the current target by tab in `shared("along.floats.targets")`.
+    In float mode it shows the program icon, the custom name (else its own)
+    and agent status; the four direction buttons return the terminal beside
+    the currently focused pane (then the per-tab remembered target, then the
+    recorded source neighbor as fallback). The direction is explicit because
+    Herdr does not expose a reliable dragged-overlay rectangle or all pane
+    rectangles. The drop icon is a default-right action, and every return
+    waits for `terminal.keep` to create a pane before closing the overlay.
+    "✕" leaves the terminal parked and discards its float origin.
   - `along-pane-menu/` — the pane right-click menu. The app opens it because
     the layout root sets `terminal_menu`. It keeps the shipped pane items and
     key hints; Split right/down and Zoom/Unzoom draw `mods/along-pane/…` so
     the menu matches the pane header, and Zoom reads the pane's `zoomed` state
     to show Unzoom. The rest of the icons come from `mods/workspace-chrome/`.
-  - `along-float/` — the floating window's bar, a copy of the shipped
-    `peek` bar. Shows the program icon, the custom name (else its own) and
-    agent status; the four
-    direction buttons return the terminal beside the currently focused pane
-    (then the per-tab remembered target, then the recorded source neighbor
-    as fallback). The direction is explicit because the overlay's visual
-    position is not exposed reliably by the mod API. The drop icon is a
-    default-right action, and every return waits for `terminal.keep` to
-    create a pane before closing the overlay. "✕" leaves the terminal
-    parked and discards its float origin.
   - `along-files/` — the shipped `files` mod plus `openOverlay`, the
     `windows`/`joiner` path helpers, a `rowMenu(path, entry)` method, an
     `.on_mouse_down("right", …)` on each row, and its own asset paths
@@ -368,8 +366,7 @@ button, and Float controls and click-to-rename names in pane headers.
 
 - `herdr-app check mods/along-files`, `mods/along-changes`, `mods/along-menu`,
   `mods/along-machines`, `mods/along-tabs`, `mods/along-pane`,
-  `mods/along-pane-menu`, `mods/along-float`, `mods/along-spaces` and
-  `mods/along-chrome` pass.
+  `mods/along-pane-menu`, `mods/along-spaces` and `mods/along-chrome` pass.
 - Switching to `along` (`ctrl-shift-l`, or `layout.switch along`) shows the
   sidebar, the tab bar with Machines next to Files and Changes, the terminals
   and the right panel with Files in front.
@@ -386,7 +383,7 @@ button, and Float controls and click-to-rename names in pane headers.
   and Enable brings it back with its target.
 - Hovering a pane header shows the Float button; clicking it removes the
   pane from the layout and opens a draggable floating window holding the
-  same terminal, with the along-float bar on top and the focused pane's 1px
+  same terminal, with `along-pane`'s float bar on top and the focused pane's 1px
   accent border around the whole window. While it is preparing,
   the drop controls are disabled. Click a main-layout pane to focus the
   desired target, then use `←`, `→`, `↑` or `↓` to split the terminal beside

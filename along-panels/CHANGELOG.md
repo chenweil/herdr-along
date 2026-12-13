@@ -2,6 +2,11 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.25 - 2026-12-14
+
+- Bump version in lockstep with `along/` (0.4.25); no functional changes to
+  the standalone panels.
+
 ## 0.4.24 - 2026-12-11
 
 - Sync the standalone panels with the Along layout, keeping a Machines button
