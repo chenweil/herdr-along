@@ -9,7 +9,7 @@ Along is a public repo; the hflow runtime it can show is not. A layout option ca
 3. Along never installs the runtime. It probes two facts — `hflow --version` succeeds, and both mod directories exist under `appHome()/mods/` — and only when the switch is on and the probe fails does it show a guide.
 4. The guide's command comes from `~/.config/herdr-app/hflow.json` (`installCommand`). With no such file, Along says the runtime is missing and nothing else: no URL, no download, no credentials enter this public repo.
 5. The guide is state-driven, not edge-driven. A persisted `shared()` flag records that it was shown, so a restart with the switch already on does not lose it; the flag clears once the runtime is ready, so a later removal guides again.
-6. Off also hides the progress block. Whether the stack then falls back to its first visible child is unverified on herdr-app 0.1.21 and is checked at build time; if it does not, the block stays visible and the board's button — gone with the board — is what keeps it out of reach.
+6. Off also hides the progress block. On herdr-app 0.1.21 the stack then falls back to its first visible child: with the right panel showing the progress chart, switching off showed Files (verified 2026-12-14 by screenshot).
 
 ## Consequences
 
