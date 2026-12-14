@@ -180,3 +180,8 @@ not ok 5 - tests/spaces-window-null.test.mjs
 # todo 0
 # duration_ms 85.414333
 ```
+
+## 复核补充（2026-12-14，主控实测）
+
+- **stack 回落**：真机（herdr-app 0.1.21）装入新布局后，右栏停在进度图，把开关切到 `false` → 右栏显示 Files；再切回 `true` → 进度图回来。`off` 里的 `hflow-progress.hidden` 随选项失效而复位，不存在「黏住」问题。
+- **mod 自动发现**：删掉 `~/.config/herdr-app/mods/hflow-status` 再 `hflow mod install`，板子 6 秒内自己回来，无需重启或切布局。

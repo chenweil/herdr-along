@@ -2,6 +2,7 @@
 
 export const HFLOW_GUIDED_KEY = "along.hflow.guided";
 export const HFLOW_MOD_DIRS = ["hflow-status", "hflow-progress"];
+export const HFLOW_RECHECK_MS = 60_000;
 
 // 纯判定：输入开关值（undefined / true / false）、探测结果（true / false / null）、
 // 已引导标志（boolean），输出是否启用、是否弹出引导、是否清除已引导标志。
@@ -10,6 +11,12 @@ export function evaluateHflowGuide({ switchValue, ready, guided }) {
   const showGuide = switchValue === true && ready === false && !guided;
   const clearGuided = ready === true && Boolean(guided);
   return { enabled, showGuide, clearGuided };
+}
+
+// 仅在开关显式打开且探测未就绪时安排低频复检；就绪或开关关闭后停止。
+export function shouldScheduleRecheck({ switchValue, ready }) {
+  const { enabled } = evaluateHflowGuide({ switchValue, ready, guided: false });
+  return enabled && switchValue === true && ready === false;
 }
 
 export function joinPath(base, ...parts) {
@@ -71,7 +78,7 @@ export function buildGuideTarget(installCommand) {
   if (cmd) {
     return {
       title: "hflow is not installed",
-      message: "Install herdr-flow 0.20.0 or later, then restart Herdr or switch layouts.",
+      message: "Install herdr-flow 0.20.0 or later; the board appears automatically once installed.",
       actions: [
         {
           label: "Copy install command",

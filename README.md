@@ -23,7 +23,7 @@ Two packages, one repo:
 
 | Folder | Kind | Version | What it is |
 | --- | --- | --- | --- |
-| [`along/`](along/) | layout | 0.4.25 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
+| [`along/`](along/) | layout | 0.4.26 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
 | [`along-panels/`](along-panels/) | mod | 0.4.25 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
 
 Each folder has its own `RECIPE.md` (the brief another agent builds it from)
@@ -79,7 +79,13 @@ files:
   herdr-core and add it back, and for "+ Add machine" in its heading
   (`hc machine add`, then `hc machine ls` every two seconds while the dialog is
   open).
-- `readTextFile` for the previews, inside the focused pane's folder.
+- `readTextFile` for the previews, inside the focused pane's folder, and to read
+  `~/.config/herdr-app/hflow.json` (`installCommand`) when the `hflow` switch is
+  on and the runtime is missing.
+- `hflow --version` and a `mods/` directory check under `appHome()` (via `sh` or
+  `powershell`) when the `hflow` layout switch is on, to detect whether
+  `herdr-flow` and its mods are ready (rechecked every 60 seconds only while
+  unready; skipped during `herdr-app check`). Along **never** runs an installer.
 - **The Changes panel commits.** Its Commit button stages the paths in the
   displayed list with `git add -- <paths>`, then runs `git commit -m <message>`
   in the repository root. Anything you already staged is also committed.

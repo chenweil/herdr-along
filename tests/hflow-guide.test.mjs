@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  HFLOW_RECHECK_MS,
   evaluateHflowGuide,
+  shouldScheduleRecheck,
   probeHflowReady,
   readInstallCommand,
   buildGuideTarget,
@@ -123,4 +125,13 @@ test("buildGuideTarget provides copy action when configured and omits any URL wh
   assert.doesNotMatch(serialized, /https?:\/\/|git@|\.git/i);
   assert.match(withoutCmd.title, /not installed/i);
   assert.ok(withoutCmd.actions[0].accessibilityLabel);
+});
+
+test("shouldScheduleRecheck only schedules 60s recheck when switch is on and runtime is not ready", () => {
+  assert.equal(HFLOW_RECHECK_MS, 60_000);
+  assert.equal(shouldScheduleRecheck({ switchValue: true, ready: false }), true);
+  assert.equal(shouldScheduleRecheck({ switchValue: true, ready: true }), false);
+  assert.equal(shouldScheduleRecheck({ switchValue: true, ready: null }), false);
+  assert.equal(shouldScheduleRecheck({ switchValue: false, ready: false }), false);
+  assert.equal(shouldScheduleRecheck({ switchValue: undefined, ready: false }), false);
 });

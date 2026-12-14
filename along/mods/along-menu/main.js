@@ -87,7 +87,8 @@ export default class CopyMenu extends View {
           .when(i === this.at, (el) => el.bg(t.selected))
           .hover((s) => s.bg(t.hover))
           .on_click((_e, cx) => this.choose(i, cx))
-          .when(Boolean(item.icon), (el) => el.child(svg(item.icon).size(14).flex_none().text_color(t.muted)))
+          // 无图标的行也保留 14px 占位，保证同一弹窗内文字左缘对齐。
+          .child(item.icon ? svg(item.icon).size(14).flex_none().text_color(t.muted) : div().size(14).flex_none())
           .child(div().flex_1().child(item.label))
       ));
   }

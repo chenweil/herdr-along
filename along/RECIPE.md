@@ -8,7 +8,7 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.25. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.26. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -29,11 +29,13 @@ button, and Float controls and click-to-rename names in pane headers.
   28px status bar.
   On the right, a panel column 368px wide (min 280, max 900), hidden until a
   panel is opened, holding Files and Changes as a stack with Files in front.
-  `hflow` is an unfinished extra: it adds a third stack child and a sidebar
-  board under the spaces list. The layout declares one `hflow` switch option,
-  off by default, that shows the board; the board's 进度图 button opens and
-  closes the progress panel. With the switch off the shipped layout needs no
-  `hflow` mods to look right.
+  `hflow` is an optional extra requiring `herdr-flow` 0.20.0 or later: it adds
+  a third stack child (`hflow-progress`) and a sidebar board (`hflow`) under
+  the spaces list. The layout declares one `hflow` switch option, off by
+  default: `off` hides both `hflow` and `hflow-progress` (so the right panel
+  falls back to Files), while `on` shows `hflow` without overriding
+  `hflow-progress` (the board's 进度图 button opens and closes it). With the
+  switch off the shipped layout needs no `hflow` mods to look right.
   Terminals get 14px of horizontal and 12px of vertical padding, and panes
   are 10px-radius cards with a 1px border that turns into the accent color
   when focused. A floated pane opens up to 1200px wide by 1100px tall. Its
@@ -246,7 +248,14 @@ button, and Float controls and click-to-rename names in pane headers.
     sits under the green button. As the sidebar narrows, the three buttons
     fold into one `⋯` (which opens `along-menu` with the same actions) once
     they would squeeze the name, then the name drops leaving only the icon,
-    then the rail hides the brand.
+    then the rail hides the brand. When the `hflow` layout switch is on (and
+    not during `herdr-app check`), it uses `./hflow-guide.js` to probe
+    `hflow --version` and both mod directories under `appHome()/mods/`
+    (`hflow-status`, `hflow-progress`). While unready, it reads
+    `installCommand` from `~/.config/herdr-app/hflow.json` (omitting any
+    command or URL when absent), opens a one-time English guide dialog via
+    `along-menu` recorded in `shared("along.hflow.guided")`, and rechecks
+    every 60s; once ready, it stops rechecking and clears the flag.
   - `along-pane/` — both the pane header (default props) and the floating
     window's bar (`props: { mode: "float", terminal }`), split into a thin
     GPUI view (`main.js`) and a pure Float lifecycle module (`float.js`).
@@ -282,11 +291,15 @@ button, and Float controls and click-to-rename names in pane headers.
     its relative path measured from the repository root.
   - `along-tabs/` — the shipped `tabs` mod with a "Machines" button added
     after the Files and Changes buttons.
-  - `along-menu/` — the popup. Reads `props().target` (`path`, `relative`,
-    `name`) and `props().overlay`, writes with `cx.write_to_clipboard`, closes
-    with `closeOverlay`. Given `props().target.actions` instead (a list of
-    `{ label, icon, run }`), it draws those and runs the chosen one: the
-    brand row's `⋯` uses this.
+  - `along-menu/` — the popup and guide dialog. Reads `props().target`
+    (`path`, `relative`, `name`) and `props().overlay`, writes with
+    `cx.write_to_clipboard`, closes with `closeOverlay`. Given
+    `props().target.actions` instead (items with `label`, optional `icon` and
+    `accessibilityLabel`, plus `run`, a `copy` text string, or neither to
+    dismiss), it renders an optional `title`/`message` header above the
+    action rows; iconless rows keep a 14px placeholder so labels stay
+    aligned, and every row carries `role("button")` and `accessibility_label`.
+    Both the brand row's `⋯` menu and the `hflow` setup guide use this.
   - `along-machines/` — the dialog. Reads with `exec("hc", ["machine", "ls",
     "--json"])`, writes with `hc machine rm` and `hc machine add`, and keeps
     disabled profiles in shared state under `along.machines.disabled`. It
@@ -306,12 +319,14 @@ button, and Float controls and click-to-rename names in pane headers.
 - **Data:** `spaces()`, `panes()` and `focused()` for the folder and the
   remote machine, `agents()` and `terminals()` for the agents under each
   space, `knownAgents()` for the programs the app can start as agents,
-  `theme()` for every color, `settings()` for the preview
-  font, `window()` for the platform.
+  `layoutOptions()` for the `hflow` switch, `theme()` for every color,
+  `settings()` for the preview font, `window()` for the platform.
 - **Commands and programs:** `openOverlay` and `closeOverlay`; `exec("sh")`
-  or `exec("powershell")` to list a folder; `exec("git")` for the root,
-  status, diffs, `add` and `commit`; `exec("hc")` for machines;
-  `readTextFile` for previews; `watchFolder` for live refresh.
+  or `exec("powershell")` to list a folder and check `appHome()/mods/`;
+  `exec("git")` for the root, status, diffs, `add` and `commit`;
+  `exec("hc")` for machines; `exec("hflow", ["--version"])` to probe
+  readiness (never installs); `readTextFile` for previews and
+  `~/.config/herdr-app/hflow.json`; `watchFolder` for live refresh.
 - **Art:** four SVGs in `along-files/` (chevron down, chevron right, file,
   folder) and one copy icon in `along-menu/`. They are the shipped panels'
   icons.

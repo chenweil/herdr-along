@@ -2,6 +2,19 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.26 - 2026-12-15
+
+- The `hflow` layout switch now hides both the sidebar `hflow` board and the
+  right-panel `hflow-progress` block when off, while leaving `hflow-progress`
+  alone when on, and documents the `herdr-flow` 0.20.0+ prerequisite.
+- `along-chrome` probes `hflow --version` and both mod directories under
+  `appHome()/mods/` when the switch is on (skipping `herdr-app check`), shows a
+  one-time English setup guide via `along-menu` backed by
+  `~/.config/herdr-app/hflow.json` (`installCommand`), rechecks every 60s only
+  while unready, and clears the persisted `along.hflow.guided` flag once ready.
+- `along-menu` adds a copy-text action item, optional `title`/`message` header,
+  accessible button labels, and a 14px icon placeholder so iconless rows align.
+
 ## 0.4.25 - 2026-12-14
 
 - Consolidate the float lifecycle into `along-pane`: remove the separate
