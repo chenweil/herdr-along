@@ -5,7 +5,7 @@
     "hflow": {
       "kind": "switch",
       "label": "hflow",
-      "description": "The hflow board in the sidebar. Its 进度图 button opens and closes the progress panel. Unfinished, so off by default.",
+      "description": "The hflow board in the sidebar. Requires herdr-flow 0.20.0 or later; install it first. Off by default.",
       "default": false,
       "set": {
         "on": {
@@ -15,6 +15,9 @@
         },
         "off": {
           "hflow": {
+            "hidden": true
+          },
+          "hflow-progress": {
             "hidden": true
           }
         }

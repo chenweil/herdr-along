@@ -5,7 +5,10 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { theme, run, window, shared, setShared, updates, layout, settings, openOverlay } from "herdr";
+import { theme, run, window, shared, setShared, updates, layout, layoutOptions, settings, openOverlay, exec, readTextFile, appHome, checking } from "herdr";
+import { HFLOW_GUIDED_KEY, HFLOW_RECHECK_MS, evaluateHflowGuide, shouldScheduleRecheck, probeHflowReady, readInstallCommand, buildGuideTarget } from "./hflow-guide.js";
+
+const UNSET = Symbol("unset");
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -29,13 +32,106 @@ function toggleSidebar() {
 }
 
 export default class AlongChrome extends View {
+  init() {
+    // 只保留会被读取的实例状态：上次见到的开关值、异步探测序号、未就绪复检任务。
+    this.lastSwitch = UNSET;
+    this.probeSeq = 0;
+    this.recheckTask = null;
+  }
+
+  close() {
+    this.probeSeq++;
+    this.stopRecheck();
+  }
+
+  stopRecheck() {
+    if (!this.recheckTask) return;
+    this.recheckTask.cancel();
+    this.recheckTask = null;
+  }
+
+  scheduleRecheck(cx) {
+    this.stopRecheck();
+    // 未就绪时每 60s 低频复检一次；就绪或关掉开关后立刻停止，不留常驻定时器。
+    this.recheckTask = cx.timer.after(HFLOW_RECHECK_MS, (timerCx) => {
+      this.recheckTask = null;
+      if (checking()) return;
+      const switchValue = layoutOptions()?.hflow;
+      const { enabled } = evaluateHflowGuide({ switchValue, ready: null, guided: false });
+      if (!enabled || switchValue !== true) return;
+      if (window()?.visible === false) {
+        this.scheduleRecheck(timerCx);
+        return;
+      }
+      this.probeHflow(timerCx);
+    });
+  }
+
+  syncHflowGuide(switchValue, cx) {
+    // 第一道闸门：herdr-app check 会真跑 exec，必须跳过。
+    if (checking()) return;
+    // 第二道闸门：边沿比较挡住常规重绘，只在首次渲染或开关值变化时进入。
+    if (switchValue === this.lastSwitch) return;
+    this.lastSwitch = switchValue;
+    const { enabled } = evaluateHflowGuide({ switchValue, ready: null, guided: false });
+    if (!enabled || switchValue !== true) {
+      this.probeSeq++;
+      this.stopRecheck();
+      return;
+    }
+    this.stopRecheck();
+    this.probeHflow(cx);
+  }
+
+  probeHflow(cx) {
+    const seq = ++this.probeSeq;
+    const host = { exec, readTextFile, appHome, platform: window()?.platform };
+    cx.spawn(async (spawnCx) => {
+      const ready = await probeHflowReady(host);
+      if (seq !== this.probeSeq) return;
+      const currentSwitch = layoutOptions()?.hflow;
+      const guided = Boolean(shared(HFLOW_GUIDED_KEY));
+      const decision = evaluateHflowGuide({ switchValue: currentSwitch, ready, guided });
+      if (!decision.enabled || currentSwitch !== true) {
+        this.stopRecheck();
+        return;
+      }
+      if (ready) {
+        this.stopRecheck();
+        if (decision.clearGuided) setShared(HFLOW_GUIDED_KEY, false);
+        return;
+      }
+      if (decision.showGuide) {
+        const installCommand = await readInstallCommand(host);
+        if (seq !== this.probeSeq) return;
+        // 再次核对持久化标志，避免重复弹框；状态单一事实源留在 shared()。
+        if (!shared(HFLOW_GUIDED_KEY)) {
+          setShared(HFLOW_GUIDED_KEY, true);
+          openOverlay({
+            mod: "along-menu",
+            kind: "dialog",
+            width: 360,
+            height: installCommand ? 156 : 124,
+            props: { target: buildGuideTarget(installCommand) },
+          });
+        }
+      }
+      if (shouldScheduleRecheck({ switchValue: currentSwitch, ready })) {
+        this.scheduleRecheck(spawnCx);
+      }
+    });
+  }
+
   // label 是画出来的东西（图标或「⋯」），name 是读屏软件念的名字。
   button(id, label, name, action) {
     const t = theme();
     return div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(6).role("button").accessibility_label(name).text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(action).child(label);
   }
-  render() {
+  render(cx) {
+    // layoutOptions() 是响应式读接口，没有独立变更回调；spec 明确在首次渲染与开关值变化时触发探测。
+    // 副作用由两道闸门守住：checking() 跳过检查期，lastSwitch 边沿比较挡住常规重绘。
+    this.syncHflowGuide(layoutOptions()?.hflow, cx);
     const t = theme();
     const root = layout();
     const collapsed = narrow();
