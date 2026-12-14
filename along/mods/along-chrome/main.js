@@ -5,7 +5,10 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { theme, run, window, shared, setShared, updates, layout, settings, openOverlay } from "herdr";
+import { theme, run, window, shared, setShared, updates, layout, layoutOptions, settings, openOverlay, exec, readTextFile, appHome, checking } from "herdr";
+import { HFLOW_GUIDED_KEY, evaluateHflowGuide, probeHflowReady, readInstallCommand, buildGuideTarget } from "./hflow-guide.js";
+
+const UNSET = Symbol("unset");
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -29,13 +32,71 @@ function toggleSidebar() {
 }
 
 export default class AlongChrome extends View {
+  init() {
+    // 探测结果缓存在实例上，只在首次渲染或开关值变化时触发，不新增定时器。
+    this.lastSwitch = UNSET;
+    this.ready = null;
+    this.probing = false;
+    this.probeSeq = 0;
+    this.guideOpened = false;
+  }
+
+  syncHflowGuide(switchValue, cx) {
+    if (checking()) return;
+    if (switchValue !== this.lastSwitch) {
+      this.lastSwitch = switchValue;
+      if (switchValue === true) {
+        this.ready = null;
+        this.guideOpened = false;
+        this.probeHflow(cx);
+      }
+    }
+  }
+
+  probeHflow(cx) {
+    const seq = ++this.probeSeq;
+    this.probing = true;
+    const host = { exec, readTextFile, appHome, platform: window()?.platform };
+    cx.spawn(async (cx) => {
+      try {
+        const ready = await probeHflowReady(host);
+        if (seq !== this.probeSeq) return;
+        this.ready = ready;
+        const currentSwitch = layoutOptions()?.hflow;
+        const guided = Boolean(shared(HFLOW_GUIDED_KEY));
+        const decision = evaluateHflowGuide({ switchValue: currentSwitch, ready, guided });
+        if (decision.clearGuided) {
+          setShared(HFLOW_GUIDED_KEY, false);
+        } else if (decision.showGuide && !this.guideOpened) {
+          this.guideOpened = true;
+          const installCommand = await readInstallCommand(host);
+          if (seq !== this.probeSeq) return;
+          setShared(HFLOW_GUIDED_KEY, true);
+          openOverlay({
+            mod: "along-menu",
+            kind: "dialog",
+            width: 360,
+            height: installCommand ? 156 : 124,
+            props: { target: buildGuideTarget(installCommand) },
+          });
+        }
+      } finally {
+        if (seq === this.probeSeq) {
+          this.probing = false;
+          cx.notify();
+        }
+      }
+    });
+  }
+
   // label 是画出来的东西（图标或「⋯」），name 是读屏软件念的名字。
   button(id, label, name, action) {
     const t = theme();
     return div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(6).role("button").accessibility_label(name).text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(action).child(label);
   }
-  render() {
+  render(cx) {
+    this.syncHflowGuide(layoutOptions()?.hflow, cx);
     const t = theme();
     const root = layout();
     const collapsed = narrow();
