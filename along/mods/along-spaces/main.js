@@ -8,7 +8,8 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle, InputState, Input } from "gpui-base";
-import { spaces, machines, agents, terminals, focused, panes, run, openOverlay, exec, hc, theme, shared, setShared, setAgentOrder, watchFolder, window, layout, knownAgents } from "herdr";
+import { spaces, machines, agents, terminals, focused, panes, run, openOverlay, exec, hc, theme, shared, setShared, setAgentOrder, watchFolder, window, layout, knownAgents, notify } from "herdr";
+import { createParkedOpener } from "./keep.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -507,7 +508,7 @@ export default class Spaces extends View {
       .aria_selected(on)
       .when(on, (el) => el.bg(t.selected))
       .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
-      .on_click(() => (a.parked ? run("terminal.keep", { terminal: a.address }) : run("pane.focus", { pane: a.pane })))
+      .on_click((_e, cx) => (a.parked ? this.openParked(a, cx) : run("pane.focus", { pane: a.pane })))
       .on_mouse_down("right", (_e, cx) => {
         cx.stop_propagation();
         this.beginRename(a, cx);
@@ -593,6 +594,11 @@ export default class Spaces extends View {
   cancelRename(cx) {
     this.renaming = null;
     cx.notify();
+  }
+
+  openParked(a, cx) {
+    this.parked ??= createParkedOpener({ spaces, panes, terminals, machines, focused, run, notify });
+    cx.spawn((task) => this.parked.open(a, (ms) => task.sleep(ms)));
   }
 
   menu(w) {

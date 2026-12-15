@@ -2,6 +2,19 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.27 - 2026-12-15
+
+- Fix clicking parked or Elsewhere agents on another machine in `along-spaces`:
+  extract `along-spaces/keep.js` behind an injected host seam so clicks resolve
+  a real workspace on the terminal's own machine (home space, deepest matching
+  folder, active space on that machine, first space on that machine, or
+  `space.new` when the machine has none), wait for active/focus state to settle,
+  then call `terminal.keep` with `place: "tab"`, with re-entrancy locking and
+  `notify` fallback on timeout or failure.
+- Fix `along-pane/float.js` `sendBack` when the float's origin space or tab is
+  gone while another machine is focused: ensure a space on the terminal's own
+  machine is selected (or created) and settled before opening the fallback tab.
+
 ## 0.4.26 - 2026-12-15
 
 - The `hflow` layout switch now hides both the sidebar `hflow` board and the

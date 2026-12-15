@@ -31,6 +31,12 @@ function matchByIdOrName(list, id, name) {
   return list.find((x) => x.id === id) ?? (name ? list.find((x) => x.name === name) : null);
 }
 
+function machineOf(address) {
+  if (!address || typeof address !== "string") return null;
+  const slash = address.indexOf("/");
+  return slash > 0 ? address.slice(0, slash) : null;
+}
+
 function omitKey(map, key) {
   if (!(key in map)) return null;
   const next = { ...map };
@@ -203,6 +209,57 @@ export function createFloat(host) {
     }
   };
 
+  const ensureSpaceOnMachine = async (sleep, terminal, preferredSpace = null) => {
+    const targetMachine = machineOf(terminal);
+    const list = host.spaces();
+    const isSettled = (spaceId) => {
+      const curList = host.spaces();
+      const target = curList.find((s) => s.id === spaceId);
+      if (!target) return false;
+      const hasActive = curList.some((s) => s.active);
+      const focusedSpace = host.focused()?.space ?? null;
+      const activeOk = hasActive ? Boolean(target.active) : true;
+      const focusOk = focusedSpace !== null ? focusedSpace === spaceId : true;
+      return (hasActive || focusedSpace !== null) && activeOk && focusOk;
+    };
+    const waitSpace = async (spaceId) => {
+      if (isSettled(spaceId)) return true;
+      for (let i = 0; i < 40; i++) {
+        await sleep(SETTLE_INTERVAL_MS);
+        if (isSettled(spaceId)) return true;
+      }
+      return false;
+    };
+
+    const current = list.find((s) => s.active) ?? list.find((s) => s.id === host.focused()?.space) ?? null;
+    const candidate =
+      (preferredSpace && (preferredSpace.machine ?? null) === targetMachine ? preferredSpace : null) ??
+      (current && (current.machine ?? null) === targetMachine ? current : null) ??
+      list.find((s) => (s.machine ?? null) === targetMachine) ??
+      null;
+
+    if (candidate) {
+      if (!isSettled(candidate.id)) {
+        host.run("space.select", { id: candidate.id });
+        if (!(await waitSpace(candidate.id))) {
+          throw new Error("target space did not settle");
+        }
+      }
+      return;
+    }
+
+    const beforeIds = new Set(list.map((s) => s.id));
+    host.run("space.new", { machine: targetMachine ?? "" });
+    for (let i = 0; i < MAX_PARK_KEEP_TRIES; i++) {
+      await sleep(PARK_KEEP_INTERVAL_MS);
+      const created = host.spaces().find(
+        (s) => (s.machine ?? null) === targetMachine && !beforeIds.has(s.id) && isSettled(s.id),
+      );
+      if (created) return;
+    }
+    throw new Error(`could not create a space on ${targetMachine ?? "this computer"}`);
+  };
+
   const keepInNewTab = async (sleep, terminal, overlay, errorMessage) => {
     host.run("terminal.keep", { terminal, place: "tab" });
     await waitForPane(sleep, terminal, errorMessage);
@@ -234,14 +291,16 @@ export function createFloat(host) {
       const space = origin && matchByIdOrName(host.spaces(), origin.space, origin.spaceName);
       const tab = space && origin && matchByIdOrName(space.tabs ?? [], origin.tab, origin.tabName);
       if (!space) {
+        await ensureSpaceOnMachine(sleep, terminal, null);
+        await keepInNewTab(sleep, terminal, overlay, "terminal.keep did not create a pane");
+        return true;
+      }
+      if (!tab) {
+        await ensureSpaceOnMachine(sleep, terminal, space);
         await keepInNewTab(sleep, terminal, overlay, "terminal.keep did not create a pane");
         return true;
       }
       host.run("space.select", { id: space.id });
-      if (!tab) {
-        await keepInNewTab(sleep, terminal, overlay, "terminal.keep did not create a pane");
-        return true;
-      }
       host.run("tab.select", { id: tab.id });
       if (!(await settleFocus(sleep, (f) => f?.space === space.id && f?.tab === tab.id, 12))) {
         throw new Error("origin tab did not settle");

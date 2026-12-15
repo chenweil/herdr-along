@@ -14,10 +14,11 @@ test('spaces due skips the active-window refresh when no window exists', async (
     herdr: Object.fromEntries([
       'spaces', 'panes', 'machines', 'window', 'agents', 'terminals', 'focused',
       'run', 'openOverlay', 'exec', 'hc', 'theme', 'shared', 'setShared',
-      'setAgentOrder', 'watchFolder', 'layout', 'knownAgents',
+      'setAgentOrder', 'watchFolder', 'layout', 'knownAgents', 'notify',
     ].map((name) => [name, api[name] ?? (() => undefined)])),
     'gpui-kit': { View: class {}, div() {}, image() {}, svg() {} },
     'gpui-base': { v_flex() {}, h_flex() {}, ScrollHandle: {}, InputState: {}, Input: {} },
+    './keep.js': { createParkedOpener: () => ({ open: async () => true }) },
   };
   const source = await readFile(new URL('../along/mods/along-spaces/main.js', import.meta.url), 'utf8');
   const mod = new SourceTextModule(source);

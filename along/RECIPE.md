@@ -8,7 +8,7 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.26. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.27. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -276,8 +276,10 @@ button, and Float controls and click-to-rename names in pane headers.
     recorded source neighbor as fallback). The direction is explicit because
     Herdr does not expose a reliable dragged-overlay rectangle or all pane
     rectangles. The drop icon is a default-right action, and every return
-    waits for `terminal.keep` to create a pane before closing the overlay.
-    "✕" leaves the terminal parked and discards its float origin.
+    waits for `terminal.keep` to create a pane before closing the overlay; when
+    the origin space or tab is gone, it first selects (or creates) a space on
+    the terminal's own machine and waits for it to settle before keeping in a
+    new tab. "✕" leaves the terminal parked and discards its float origin.
   - `along-pane-menu/` — the pane right-click menu. The app opens it because
     the layout root sets `terminal_menu`. It keeps the shipped pane items and
     key hints; Split right/down and Zoom/Unzoom draw `mods/along-pane/…` so
@@ -312,7 +314,11 @@ button, and Float controls and click-to-rename names in pane headers.
     calls `setAgentOrder` in the spaces' order so keyboard navigation keeps
     working. `knownAgents()` is what tells it which programs the app can
     start as agents (the `run` entries in programs.json), so an agent CLI
-    added by hand gets a row even when it reports no status.
+    added by hand gets a row even when it reports no status. Clicking a parked
+    or Elsewhere agent row delegates to `./keep.js`, which selects its home
+    space or a matching space on the terminal's own machine (creating one via
+    `space.new` only when that machine has none), waits for the space to settle,
+    and runs `terminal.keep` with `place: "tab"`, notifying on failure.
   - `along-agents/` — the shipped `agents` mod without the expand button that
     used to sit at the bottom of the compact rail. No longer mounted by the
     layout; kept in the repo for reference and possible return.

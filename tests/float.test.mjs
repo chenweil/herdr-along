@@ -75,7 +75,14 @@ function createFakeHost(initial = {}) {
       commands.push({ name, args });
       if (name === "space.select") {
         const sp = state.spaces.find((s) => s.id === args.id);
+        for (const s of state.spaces) s.active = s.id === args.id;
         if (sp) state.focused = { space: sp.id, tab: sp.tabs?.[0]?.id ?? null, pane: null };
+      } else if (name === "space.new") {
+        const id = `sp-new-${state.spaces.length + 1}`;
+        const tabId = `tab-new-${state.spaces.length + 1}`;
+        for (const s of state.spaces) s.active = false;
+        state.spaces.push({ id, name: args.machine || "new", machine: args.machine || null, active: true, tabs: [{ id: tabId, name: "1" }] });
+        state.focused = { space: id, tab: tabId, pane: null };
       } else if (name === "tab.select") {
         tabJustSelected = true;
         const space = findTabSpace(args.id);
@@ -99,6 +106,12 @@ function createFakeHost(initial = {}) {
           state.panes = state.panes.filter((p) => p.terminal !== args.terminal);
         }
       } else if (name === "terminal.keep") {
+        const termMachine = args.terminal.includes("/") ? args.terminal.split("/")[0] : null;
+        const curSpace = state.spaces.find((s) => s.id === state.focused?.space) ?? state.spaces.find((s) => s.active) ?? state.spaces[0];
+        const curMachine = curSpace?.machine ?? null;
+        if (termMachine !== curMachine) {
+          throw new Error("A terminal's pane must stay on its own machine");
+        }
         if (!state.failKeep) {
           const tab = args.place === "tab" ? `new-tab-${nextPaneId}` : state.focused?.tab ?? "tab-1";
           const pane = `returned-${nextPaneId++}`;
@@ -217,6 +230,32 @@ test("sendBack recovers cleanly to a new tab when origin space or all neighbors 
   assert.equal(ok, true);
   assert.deepEqual(fake.closedOverlays, ["ov-1"]);
   assert.ok(fake.commands.some((c) => c.name === "terminal.keep" && c.args.place === "tab"));
+});
+
+test("sendBack switches to a space on the terminal's machine when origin space is gone and focus is on another machine", async () => {
+  const fake = createFakeHost({
+    spaces: [
+      { id: "sp-local", name: "local", machine: null, active: true, tabs: [{ id: "tab-l", name: "1" }] },
+      { id: "sp-qiniu", name: "root", machine: "qiniu", active: false, tabs: [{ id: "tab-q", name: "1" }] },
+    ],
+    focused: { space: "sp-local", tab: "tab-l", pane: null },
+    panes: [],
+    terminals: [{ address: "qiniu/t9" }],
+    shared: {
+      "along.floats.origins": {
+        "qiniu/t9": { space: "sp-deleted", tab: "tab-gone", spaceName: "deleted", tabName: "1", neighbors: {} },
+      },
+    },
+  });
+  const floats = createFloat(fake.host);
+
+  const ok = await floats.sendBack({ terminal: "qiniu/t9", overlay: "ov-1", direction: "right" }, fake.sleep);
+  assert.equal(ok, true);
+  assert.deepEqual(fake.closedOverlays, ["ov-1"]);
+  assert.deepEqual(fake.commands, [
+    { name: "space.select", args: { id: "sp-qiniu" } },
+    { name: "terminal.keep", args: { terminal: "qiniu/t9", place: "tab" } },
+  ]);
 });
 
 test("sendBack keeps overlay open and notifies on failure, then allows retry", async () => {
