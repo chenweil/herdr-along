@@ -9,3 +9,4 @@ herdr.d.ts
 # 本地 agent 配置（不入库）
 .agents/
 .claude/
+.codebuddy/
