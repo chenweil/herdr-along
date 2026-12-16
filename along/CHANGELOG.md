@@ -2,6 +2,17 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.29 - 2026-12-16
+
+- Keep the Machines header fixed while rows and errors scroll together.
+  Saved machines now offer Add in an interactive terminal for SSH prompts.
+
+## 0.4.28 - 2026-12-16
+
+- Machines shows connection status in a compact list. Open ••• to rename,
+  copy the target or confirm removal. Login opens an interactive terminal.
+  Previously disabled machines remain available through Restore.
+
 ## 0.4.27 - 2026-12-15
 
 - Fix clicking parked or Elsewhere agents on another machine in `along-spaces`:

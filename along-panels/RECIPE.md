@@ -4,7 +4,7 @@ The Files and Changes panels from Along, with a right-click menu that copies a f
 
 ![Along panels](preview.png)
 
-Version 0.4.25. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.29. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along panels from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -36,11 +36,10 @@ sees it in a personal layout.
   popover color and 12.8px text. Rows are 31px high with a 14px copy icon:
   "Copy Path", "Copy Relative Path", "Copy Name". A row whose value is empty
   or repeats an earlier row is dropped.
-- **The Machines dialog.** 460×360, popover color, 12px padding, 13px text. A
-  heading row "Machines" with "enable / disable" in dim 11px, then one 36px
-  row per machine: a 7px dot (green when enabled, dim when disabled), the
-  machine name, a second line with its state or "disabled" in dim 11px, and a
-  "Disable" or "Enable" button in 11px.
+- **The Machines dialog.** 460×360, popover color, 12px padding.
+  The header pairs "Machines" with "+ Add machine". Each 36px row aligns a
+  state dot, machine name, status and ••• menu. Green indicates a live
+  connection. Machines that need authentication show Login beside the menu.
 
 ## How it behaves
 
@@ -65,9 +64,12 @@ sees it in a personal layout.
   when there is more than one and is disabled when the list is empty.
 - "Machines" opens the dialog from either panel header. “+ Add machine” opens
   Herdr's machine-add dialog. The list refreshes from `hc machine ls --json`
-  every two seconds while the app window is visible. "Disable" removes the machine
-  with `hc machine rm` and keeps its profile in local storage; "Enable" adds
-  it back with `hc machine add` and the saved target and session.
+  every two seconds while the app window is visible.
+  The row menu offers Rename, Copy SSH target (Copy command for --via)
+  and Remove. Removal requires confirmation. Login opens an interactive
+  terminal. Saved profiles offer Add in a terminal with the original target
+  and session. Rows and errors scroll below the fixed header. The arrow keys
+  bring the selected machine into view.
 - Nothing animates, and the panels show no agent status.
 
 ## Built from
@@ -87,8 +89,9 @@ sees it in a personal layout.
     `name`) and `props().overlay`, writes with `cx.write_to_clipboard`, closes
     with `closeOverlay`. `place: "none"`; only `openOverlay` shows it.
   - `along-machines/` — the dialog. Reads with `exec("hc", ["machine", "ls",
-    "--json"])`, writes with `hc machine rm` and `hc machine add`, and keeps
-    disabled profiles in `localStorage` under `along.machines.disabled`.
+    "--json"])`, uses `hc machine rename`, `hc machine login` and
+    `hc machine rm`, and adds legacy profiles from shared state
+    (`along.machines.disabled`) with `hc machine add`.
     `place: "none"`.
 - **Data:** `spaces()`, `panes()` and `focused()` for the folder and the
   remote machine, `theme()` for every color, `settings()` for the preview
@@ -106,9 +109,8 @@ sees it in a personal layout.
   `git add -- <paths>` for the displayed list (not just the selected row),
   then `git commit -m <message>`. Anything already staged is also committed.
   Drop the commit bar if you don't want that.
-- The Machines dialog runs `hc` and can remove machines from herdr-core. A
-  disabled machine's spaces disappear from the window until it is enabled
-  again; its terminals keep running in the core.
+- Removing a machine forgets it in herdr-core. Remote terminals keep running.
+  Use "+ Add machine" to register it again.
 - `place: "right"` only docks while a personal layout is shown. On a shipped
   layout (`main`, `terminals`, `win98`) a new mod with a place is skipped, so
   duplicate a layout first (`layout.clone`) or add a block that shows
@@ -141,5 +143,5 @@ sees it in a personal layout.
   copies paths relative to the repository root.
 - Up, Down, Enter and Escape work in the menu, and the terminal receives keys
   again once it closes.
-- "Machines" opens the dialog; Disable takes a machine out of `hc machine ls`
-  and Enable brings it back with its target.
+- "Machines" shows status and opens the add dialog. Canceling Remove keeps
+  the machine registered. Only confirmation runs `hc machine rm`.

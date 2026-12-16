@@ -12,8 +12,10 @@ moves space or changes state redraws on its own, and an agent program that
 reports no status still gets a row. Panes and agent rows can be renamed in
 place. Its panels add
 right-click path copying to Files and Changes plus a Machines button. That
-dialog lists herdr-core machines and enables or disables them, and its heading
-carries "+ Add machine" for adding a new one. The full layout also adds
+dialog shows connection status, offers Login when needed and keeps
+"+ Add machine" in the header. Open ••• to rename a machine, copy its
+target or confirm removal. Previously disabled machines show Add to open an
+interactive terminal with their saved connection details. The full layout also adds
 explicit pane floating and left/right/up/down controls for returning a float
 to the workspace; a float's window carries the focused pane's accent border,
 and the pane right-click menu uses the pane header's own split and zoom
@@ -23,8 +25,8 @@ Two packages, one repo:
 
 | Folder | Kind | Version | What it is |
 | --- | --- | --- | --- |
-| [`along/`](along/) | layout | 0.4.27 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
-| [`along-panels/`](along-panels/) | mod | 0.4.25 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
+| [`along/`](along/) | layout | 0.4.29 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
+| [`along-panels/`](along-panels/) | mod | 0.4.29 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
 
 Each folder has its own `RECIPE.md` (the brief another agent builds it from)
 `preview.png`, `VERSION` and `CHANGELOG.md`. Neither folder is installed by
@@ -75,8 +77,8 @@ files:
 
 - `sh` or `powershell` to list a folder, and `git` for the repository root,
   status and diffs.
-- `hc` (herdr-core) for the Machines dialog, which can remove a machine from
-  herdr-core and add it back, and for "+ Add machine" in its heading
+- `hc` (herdr-core) for the Machines dialog, for status, login, rename, removal,
+  legacy profile recovery and "+ Add machine"
   (`hc machine add`, then `hc machine ls` every two seconds while the dialog is
   open).
 - `readTextFile` for the previews, inside the focused pane's folder, and to read

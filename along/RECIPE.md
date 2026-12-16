@@ -8,7 +8,7 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.27. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.29. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -71,13 +71,10 @@ button, and Float controls and click-to-rename names in pane headers.
   14px copy icon: "Copy Path", "Copy Relative Path", "Copy Name". A row whose
   value is empty or repeats an earlier row is dropped, so the menu can show
   fewer than three.
-- **The Machines dialog.** 460×380, popover color, 12px padding, 13px text. A
-  heading row "Machines" with "enable / disable" in muted 11px and a "+ Add
-  machine" button that opens the machine-add dialog, then one 36px
-  row per machine: a 7px dot (green when enabled, muted when disabled), the
-  machine name, a second line with its state — underscores read as spaces, so
-  `needs_login` shows as `needs login`, the same as the sidebar's machine row —
-  or "disabled", in muted 11px, and a "Disable" or "Enable" button in 11px.
+- **The Machines dialog.** 460×380, popover color, 12px padding.
+  The header pairs "Machines" with "+ Add machine". Each 36px row aligns a
+  state dot, machine name, status and ••• menu. Green indicates a live
+  connection. Machines that need authentication show Login beside the menu.
 
 ## How it behaves
 
@@ -105,10 +102,12 @@ button, and Float controls and click-to-rename names in pane headers.
 - "Machines" opens the dialog from the tab bar. It reads the machines
   herdr-core knows with `hc machine ls --json`, again every two seconds while
   the dialog is open, so a machine added through the heading's "+ Add
-  machine" entry appears on its own. "Disable" removes the machine
-  with `hc machine rm` and keeps its profile in shared state; "Enable" adds it
-  back with `hc machine add` and the saved target and session. The row shows
-  "Working…" while the command runs.
+  machine" entry appears on its own.
+  The row menu offers Rename, Copy SSH target (Copy command for --via)
+  and Remove. Removal requires confirmation. Login opens an interactive
+  terminal. Saved profiles offer Add in a terminal with the original target
+  and session. Rows and errors scroll below the fixed header. The arrow keys
+  bring the selected machine into view.
 - Nothing animates. The spaces list is the shipped `spaces` mod plus the
   agents list folded into it: every space's row is followed by its own
   agents.
@@ -303,9 +302,9 @@ button, and Float controls and click-to-rename names in pane headers.
     aligned, and every row carries `role("button")` and `accessibility_label`.
     Both the brand row's `⋯` menu and the `hflow` setup guide use this.
   - `along-machines/` — the dialog. Reads with `exec("hc", ["machine", "ls",
-    "--json"])`, writes with `hc machine rm` and `hc machine add`, and keeps
-    disabled profiles in shared state under `along.machines.disabled`. It
-    migrates profiles from older per-overlay stores on first open.
+    "--json"])`, uses `hc machine rename`, `hc machine login` and
+    `hc machine rm`, and adds legacy profiles from shared state
+    (`along.machines.disabled`) with `hc machine add`.
   - `along-spaces/` — the shipped `spaces` mod with the sidebar expand button
     at the start of the compact rail, and the agents list folded in: each
     space's row is followed by its agents (see "Spaces and agents in one
@@ -362,9 +361,8 @@ button, and Float controls and click-to-rename names in pane headers.
   status. At 2.6:1 to 3.5:1 they are under AA for text and at the edge of
   3:1 for a control. The rest of `dim` — a disabled button's label and the
   editor's syntax colours — is inert, which is what it is for.
-- The Machines dialog runs `hc` and can remove machines from herdr-core. A
-  disabled machine's spaces disappear from the window until it is enabled
-  again; its terminals keep running in the core.
+- Removing a machine forgets it in herdr-core. Remote terminals keep running.
+  Use "+ Add machine" to register it again.
 - These are copies of the shipped `files`, `changes`, `tabs` and `menu` mods,
   so they do not follow upstream fixes. When Herdr updates, re-copy
   `defaults/mods/files/`, `defaults/mods/changes/`, `defaults/mods/tabs/` and
@@ -400,8 +398,8 @@ button, and Float controls and click-to-rename names in pane headers.
   repository root.
 - Up, Down, Enter and Escape work in the menu, and the terminal receives keys
   again once it closes.
-- "Machines" opens the dialog; Disable takes a machine out of `hc machine ls`
-  and Enable brings it back with its target.
+- "Machines" shows status and opens the add dialog. Canceling Remove keeps
+  the machine registered. Only confirmation runs `hc machine rm`.
 - Hovering a pane header shows the Float button; clicking it removes the
   pane from the layout and opens a draggable floating window holding the
   same terminal, with `along-pane`'s float bar on top and the focused pane's 1px
