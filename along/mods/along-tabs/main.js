@@ -1,6 +1,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { spaces, panes, agents, terminals, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { leadPane, tabTitle } from "./title.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -53,9 +54,20 @@ export default class Tabs extends View {
     // label 是画出来的东西（图标或「+」「−」），name 是读屏软件念的名字。
     const button = (id, label, name, action) => div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(6).role("button").accessibility_label(name).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
       .on_mouse_down("left", stop).on_click(action).child(label);
+    const allPanes = panes();
+    const agentByAddr = new Map(agents().map(a => [a.address, a]));
+    const termByAddr = new Map(terminals().map(k => [k.address, k]));
+    const rawNames = shared("along.names");
+    const names = rawNames && typeof rawNames === "object" && !Array.isArray(rawNames) ? rawNames : {};
     const item = (c, i) => {
-      const program = panes().find(p => p.tab === c.id && p.program?.agent)?.program ?? panes().find(p => p.tab === c.id)?.program;
-      const name = /^tb\d+$/.test(c.name) ? program?.name ?? "Terminal" : c.name;
+      const lead = leadPane(c.id, allPanes);
+      const program = lead?.program;
+      const addr = lead?.terminal;
+      const name = tabTitle(c, lead, {
+        custom: addr ? names[`t:${addr}`] ?? "" : "",
+        agent: addr ? agentByAddr.get(addr) : null,
+        terminal: addr ? termByAddr.get(addr) : null,
+      });
       return h_flex().id(`tab-${c.id}`).h(29).px(10).gap(7).rounded(7).items_center().flex_none().text_size(12.8)
         .border(1).border_color(c.active ? t.border : t.chrome).bg(c.active ? t.raised : t.chrome).text_color(c.active ? t.foreground : t.muted)
         .hover(s => s.bg(t.hover))

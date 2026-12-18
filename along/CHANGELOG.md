@@ -2,6 +2,20 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.30 - 2026-12-18
+
+- Align the sidebar's state marks in one right-hand column across agent and
+  sub-agent rows: every mark shares a 14px slot, and sub-agent rows take the
+  same right inset (8px margin + 6px padding) as agent rows.
+- Restyle the Spaces agent tree on one 8px scale (along-spaces/tree.js):
+  1px border-coloured square tree lines aligned to parent icon centres with
+  continuous sub-agent rails, uniform 24px agent and sub-agent rows (6px
+  radius, 12px names, 8px gaps), 18px icon slots with muted 14px glyphs, and
+  30px space rows using the same icon slot and gap.
+- Unnamed tabs now show the name their agent has in the sidebar (custom
+  rename, then the agent's live title, sub-agent terminal name, program
+  name); a tab someone named keeps its name. Adds along-tabs/title.js.
+
 ## 0.4.29 - 2026-12-16
 
 - Keep the Machines header fixed while rows and errors scroll together.

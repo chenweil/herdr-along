@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { SourceTextModule, SyntheticModule } from 'node:vm';
+import * as tree from '../along/mods/along-spaces/tree.js';
 
 test('spaces due skips the active-window refresh when no window exists', async () => {
   const api = {
@@ -19,6 +20,7 @@ test('spaces due skips the active-window refresh when no window exists', async (
     'gpui-kit': { View: class {}, div() {}, image() {}, svg() {} },
     'gpui-base': { v_flex() {}, h_flex() {}, ScrollHandle: {}, InputState: {}, Input: {} },
     './keep.js': { createParkedOpener: () => ({ open: async () => true }) },
+    './tree.js': tree,
   };
   const source = await readFile(new URL('../along/mods/along-spaces/main.js', import.meta.url), 'utf8');
   const mod = new SourceTextModule(source);

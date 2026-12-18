@@ -10,7 +10,7 @@ float bar. Agents that need you also gather at the top of the list under
 the count. The list keeps itself up to date: an agent that starts, ends,
 moves space or changes state redraws on its own, and an agent program that
 reports no status still gets a row. Panes and agent rows can be renamed in
-place. Its panels add
+place, and an unnamed tab shows the name its agent has in the sidebar. Its panels add
 right-click path copying to Files and Changes plus a Machines button. That
 dialog shows connection status, offers Login when needed and keeps
 "+ Add machine" in the header. Open ••• to rename a machine, copy its
@@ -25,7 +25,7 @@ Two packages, one repo:
 
 | Folder | Kind | Version | What it is |
 | --- | --- | --- | --- |
-| [`along/`](along/) | layout | 0.4.29 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
+| [`along/`](along/) | layout | 0.4.30 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
 | [`along-panels/`](along-panels/) | mod | 0.4.29 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
 
 Each folder has its own `RECIPE.md` (the brief another agent builds it from)

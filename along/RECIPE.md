@@ -8,7 +8,7 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.29. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.30. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -120,7 +120,11 @@ button, and Float controls and click-to-rename names in pane headers.
   spinner while working, a `!` in the blocked colour when blocked, a dot
   when done, a dot when the agent errored, an open ring when idle. An agent program that reports no
   status (no OSC 7501) gets a plain grey mark: it is running, only its state is
-  unknown.
+  unknown. Every row in the tree shares one 8px scale (§`tree.js`): a 30px
+  space row with an 18px avatar, 24px agent and sub-agent rows with 6px
+  radius, an 18px icon slot holding a 14px glyph in `muted` (program logos
+  keep their own colours), 8px between slot and name, and 12px names for both
+  agent and sub-agent rows.
   Clicking a row focuses the agent's pane; clicking an icon
   of a sub-agent without a pane peeks at it.
 - **State colours.** Every mark and every name takes its colour from one
@@ -190,10 +194,15 @@ button, and Float controls and click-to-rename names in pane headers.
   nearest state colour 49 and 78 away in RGB. The letter is dark ink because
   the tile is a background: white on these hues is 2.8:1, the ink 5.3 to
   6.1:1.
-- **Tree lines.** A 1px `border` line drops from the space row's icon centre
+- **Tree lines.** One stroke everywhere: a 1px `border` line, square
+  corners, no rounded elbows. It drops from the space row's icon centre
   through a 4px gap and down the left of its agent rows, with a short
-  horizontal stub into each row's icon; the last row ends it. The gap keeps
-  the space's rounded background from touching the first agent's.
+  horizontal stub into each row's icon slot; the last row ends it. Children of
+  an agent drop from that agent's icon centre the same way (24px indent per
+  level, so every stub is the same length), and a branch whose parent still
+  has a sibling below keeps the vertical line running past the sub-agent rows.
+  The gap keeps the space's rounded background from touching the first
+  agent's.
 - The list keeps itself: an agent that starts, ends, moves to another space
   or changes state redraws the rows under its space without waiting for
   something else to change. The focused agent's row is highlighted.
@@ -205,11 +214,12 @@ button, and Float controls and click-to-rename names in pane headers.
   away keeps the text. Names live in `shared("along.names")`, keyed by the
   terminal's address (`t:<address>`) or the pane (`p:<pane>`); clearing one
   restores the automatic name.
-- Indentation follows the space's own: a main checkout's row sits at 8px so
-  its agents go to 32px and their sub-agents to 50px; a worktree's row sits
-  at 22px past its branch icon, so its agents go to 46px and their
-  sub-agents to 64px. A worktree row keeps its place after the main
-  checkout's agents and carries its own agents one level deeper.
+- Indentation follows one 24px grid: a main space's icon slot starts at
+  16px, its agents' slots at 40px and their sub-agents' at 64px; a worktree
+  row sits one level in (its branch glyph shares the same 18px slot at 40px),
+  its agents at 64px and their sub-agents at 88px. A worktree row keeps its
+  place after the main checkout's agents and carries its own agents one level
+  deeper.
 - Agents sort pinned-first, then urgent-first (blocked, done, working, idle),
   the most recent change breaking ties. Agents of no listed space (a machine
   away, or a space that closed under them) gather at the end under

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { SourceTextModule, SyntheticModule } from "node:vm";
 import { createParkedOpener, machineOf, resolveTargetSpace } from "../along/mods/along-spaces/keep.js";
+import * as tree from "../along/mods/along-spaces/tree.js";
 
 function createFakeHost(initial = {}) {
   const initialSpaces = (initial.spaces ?? [
@@ -354,6 +355,7 @@ test("along-spaces/main.js links cleanly against herdr, gpui-kit, gpui-base, and
     "gpui-kit": { View: class {}, div() {}, image() {}, svg() {} },
     "gpui-base": { v_flex() {}, h_flex() {}, ScrollHandle: {}, InputState: {}, Input: {} },
     "./keep.js": { createParkedOpener },
+    "./tree.js": tree,
   };
   const url = new URL("../along/mods/along-spaces/main.js", import.meta.url);
   const mod = new SourceTextModule(await readFile(url, "utf8"), { identifier: url.href });

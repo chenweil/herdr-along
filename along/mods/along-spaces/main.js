@@ -10,6 +10,7 @@ import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle, InputState, Input } from "gpui-base";
 import { spaces, machines, agents, terminals, focused, panes, run, openOverlay, exec, hc, theme, shared, setShared, setAgentOrder, watchFolder, window, layout, knownAgents, notify } from "herdr";
 import { createParkedOpener } from "./keep.js";
+import { TREE, levelX, railOffset, stubWidth, subRailX } from "./tree.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -37,12 +38,19 @@ function place(s, ps) {
   const tabs = new Set((s.tabs ?? []).map((c) => c.id));
   return ps.find((p) => tabs.has(p.tab) && p.cwd)?.cwd || s.folder;
 }
-const rowHeight = ({ tree }) => (tree ? 28 : 30);
 const RAIL_CELL = 32;
 // A space's name and its git tail never shrink below this, so a short one ("api")
 // stays readable instead of turning into an ellipsis next to a long branch.
 const SIDE_MIN = 48;
 const railCell = (el) => h_flex().flex_none().justify_center().child(el);
+// 树线只有一种：1px 的 border 色，横平竖直，没有圆角。画在拥有它的行（或包着
+// 子级的容器）里；height 省略时从 top 一直通到容器底部。
+function treeLine(t, { left, top = 0, width = 1, height = null }) {
+  return div().absolute().left(left).top(top).w(width)
+    .when(height === null, (el) => el.bottom(0))
+    .when(height !== null, (el) => el.h(height))
+    .bg(t.border);
+}
 const where = (s, ps) => JSON.stringify([s.machine ?? null, place(s, ps)]);
 const base = (path) => path.replace(/\/+$/, "").split("/").pop();
 // Changes made outside Herdr (an editor's save, a commit in another app): looked
@@ -430,13 +438,16 @@ export default class Spaces extends View {
   // 小状态标：工作中转圈、报错红点、需要人橙 `!`、完成绿点、空闲灰环。均按状态色。
   agentStatus(t, a) {
     const c = stateColor(t, a.status);
+    // 所有标记都放进同一个 14px 的槽里居中：转圈 12px、圆环/圆点 7px、! 14px，
+    // 中心都落在槽心，右边一列才会对着同一条竖线。
+    const slot = (mark) => h_flex().size(TREE.status).flex_none().items_center().justify_center().child(mark);
     // No status: an agent program that doesn't report (no OSC 7501).
-    if (a.status == null) return div().size(7).mx(3).flex_none().rounded(4).bg(c + "cc");
-    if (a.status === "working") return svg("mods/workspace-chrome/spinner.svg").size(12).mx(1).flex_none().text_color(c).spin(900);
-    if (a.status === "blocked") return div().size(14).flex_none().rounded(4).bg(c + "26").text_size(10.5).font_bold().text_color(c).flex().items_center().justify_center().child("!");
-    if (a.status === "done") return div().size(7).mx(3).flex_none().rounded(4).bg(c);
-    if (a.status === "error") return div().size(7).mx(3).flex_none().rounded(4).bg(c);
-    return div().size(7).mx(3).flex_none().rounded(4).border(1.5).border_color(c);
+    if (a.status == null) return slot(div().size(7).flex_none().rounded(4).bg(c + "cc"));
+    if (a.status === "working") return slot(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(c).spin(900));
+    if (a.status === "blocked") return slot(div().size(14).flex_none().rounded(4).bg(c + "26").text_size(10.5).font_bold().text_color(c).flex().items_center().justify_center().child("!"));
+    if (a.status === "done") return slot(div().size(7).flex_none().rounded(4).bg(c));
+    if (a.status === "error") return slot(div().size(7).flex_none().rounded(4).bg(c));
+    return slot(div().size(7).flex_none().rounded(4).border(1.5).border_color(c));
   }
 
   // Live sub-agents of `addr`, depth first, each with the tree lines in front of it.
@@ -451,59 +462,67 @@ export default class Spaces extends View {
     });
   }
 
-  subRow(t, s, pl) {
+  // 子 agent 行：缩进和上一级共用同一套格子（TREE），树线 1px 直角，
+  // 与 agentRow 的行高、圆角、字号、图标槽、右留白完全一致。
+  subRow(t, s, level) {
     const k = s.t;
     const st = kidStatus(k, this.listed);
-    const pic = this.agentIcon(k.program, 12, t.foreground);
+    const pic = this.agentIcon(k.program, TREE.icon, t.muted);
     const on = this.shownAgent === k.address;
+    const rowH = TREE.rowH;
+    const depth = level + s.lines.length;
+    const drop = (rowH - TREE.iconBox) / 2;
     return h_flex()
+      .relative()
       .id(`ag-sub-${k.address}`)
-      .pl(pl)
-      .pr(8)
-      .h(22)
+      .ml(levelX(depth) - TREE.pad)
+      .pr(TREE.pad)
+      .h(rowH)
       .flex_none()
-      .gap(0)
+      .gap(TREE.gap)
       .items_center()
-      .rounded(6)
-      .text_size(11.5)
+      .rounded(TREE.radius)
+      .text_size(TREE.text)
       .when(on, (el) => el.bg(t.raised))
       .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
       .on_click(() => (this.listed.has(k.address) ? run("pane.focus", { terminal: k.address }) : run("terminal.peek", { terminal: k.address })))
-      // 树线全是直角：竖线一行到底，└ ├ 在行中（y=11）接一道横线，不拐圆角。
-      .children(s.lines.map(l => div().self_start().mt(-4).w(9).h(15).mr(4).flex_none()
-        .when(Boolean(l), el => el.border_l(1.5).border_color(t.input))
-        .when(l === "└" || l === "├", el => el.border_b(1.5).border_color(t.input))))
-      .when(Boolean(pic), el => el.child(div().mr(7).child(pic)))
+      .children(s.lines.flatMap((l, j) => {
+        if (!l) return [];
+        const x = subRailX(s.lines.length, j);
+        const out = [treeLine(t, { left: x, top: -drop, height: l === "└" ? rowH / 2 + drop : null })];
+        if (l === "└" || l === "├") out.push(treeLine(t, { left: x, top: rowH / 2 - 0.5, width: stubWidth, height: 1 }));
+        return out;
+      }))
+      .child(h_flex().size(TREE.iconBox).flex_none().items_center().justify_center().when(Boolean(pic), el => el.child(pic)))
       .child(div().flex_1().min_w(0).truncate().text_color(stateColor(t, st)).child(k.name || k.template || k.program?.name || k.address.split("/").pop()))
       .child(this.agentStatus(t, { status: st }));
   }
 
   // One agent under its space's row. `tree`: the space is a worktree, whose row
-  // already sits at pl 22 past its branch icon, so its agents go deeper; a main
-  // checkout's row sits at pl 8, so its agents go to 32.
+  // sits one level deeper past its branch icon; a main checkout's agents sit at
+  // level 1, a worktree's at level 2. `last` is null for rows with no tree line
+  // (Needs you, Elsewhere): no connector, just the row.
   agentRow(t, a, tree, name, last = null) {
-    const pic = this.agentIcon(a.program, 14, t.foreground);
+    const pic = this.agentIcon(a.program, TREE.icon, t.muted);
     const on = this.shownAgent === a.address || Boolean(a.focused);
     const machine = a.address.includes("/") ? a.address.split("/")[0] : null;
     const subs = a.kids?.length ?? 0;
+    const rowH = TREE.rowH;
     return h_flex()
       .relative()
       .id(`ag-${a.address}`)
-      .ml(tree ? 46 : 32)
-      .mr(8)
-      .pr(6)
-      .h(22)
+      .ml(levelX(tree ? 2 : 1) - TREE.pad)
+      .pr(TREE.pad)
+      .h(rowH)
       .flex_none()
-      .rounded(5)
+      .rounded(TREE.radius)
       .items_center()
-      .gap(7)
-      .text_size(12)
-      // 树线：一根竖线从 space 行垂下，每行再一道横线连到图标，像树一样。
-      // 位置对齐 space 行的图标中心（从行左边缘往左推 10）。`last` 为 null
-      // 时不画线（Elsewhere 分组直接列 agent）；最后一行用 └ 收尾。
-      // 竖线与横线都是 1px 的直角相接，不设圆角。
-      .when(last !== null, el => el.child(div().absolute().left(tree ? -5 : -10).top(0).when(last, d => d.h(11)).when(!last, d => d.bottom(0)).w(1).bg(t.border)))
-      .when(last !== null, el => el.child(div().absolute().left(tree ? -5 : -10).top(10.5).w(16).h(1).bg(t.border)))
+      .gap(TREE.gap)
+      .text_size(TREE.text)
+      // 与子级同一套树线：竖线沿上一级图标中心垂下，最后一行在行中收口，
+      // 横线在行中接到图标槽左缘（1px、border 色、直角）。
+      .when(last !== null, el => el.child(treeLine(t, { left: railOffset, height: last ? rowH / 2 : null })))
+      .when(last !== null, el => el.child(treeLine(t, { left: railOffset, top: rowH / 2 - 0.5, width: stubWidth, height: 1 })))
       .role("list_box_option")
       .aria_selected(on)
       .when(on, (el) => el.bg(t.selected))
@@ -513,14 +532,14 @@ export default class Spaces extends View {
         cx.stop_propagation();
         this.beginRename(a, cx);
       })
-      .when(Boolean(pic), el => el.child(div().id(`ag-fold-${a.address}`)
+      .child(div().id(`ag-fold-${a.address}`).size(TREE.iconBox).flex_none().flex().items_center().justify_center()
         .when(subs > 0, el => el.role("button").accessibility_label(this.agentFolded.has(a.address) ? "Expand sub-agents" : "Collapse sub-agents"))
         .when(subs > 0, el => el.on_click((_e, cx) => {
           cx.stop_propagation();
           this.agentFolded.has(a.address) ? this.agentFolded.delete(a.address) : this.agentFolded.add(a.address);
           cx.notify();
         }))
-        .child(pic)))
+        .when(Boolean(pic), el => el.child(pic)))
       .when(this.renaming?.address === a.address, el => el.child(div()
         .flex_1()
         .min_w(0)
@@ -541,14 +560,15 @@ export default class Spaces extends View {
       .child(this.agentStatus(t, a));
   }
 
-  // space 行与它的第一个 agent 行之间的空隙，树线在里面继续向下。
+  // space 行与它的第一个 agent 行之间的空隙：竖线从 space 图标槽底边垂到
+  // 第一个 agent 行，和 agentRow 里那段竖线接成一条。
   agentGap(tree, t) {
     return div()
       .h(4)
       .flex_none()
       .relative()
-      .ml(tree ? 46 : 32)
-      .child(div().absolute().left(tree ? -5 : -10).top(0).bottom(0).w(1).bg(t.border));
+      .ml(levelX(tree ? 2 : 1) - TREE.pad)
+      .child(treeLine(t, { left: railOffset, top: -(TREE.spaceH - TREE.iconBox) / 2 }));
   }
 
   // The rows under one space's row: each agent, then its live sub-agents unless
@@ -557,18 +577,23 @@ export default class Spaces extends View {
     if (this.spaceFolded.has(w.id)) return [];
     const list = this.bySpace.get(w.id);
     if (!list?.length) return [];
-    const pl = tree ? 64 : 50;
+    const level = tree ? 2 : 1;
     const rows = [];
     for (let i = 0; i < list.length; i++) {
       const a = list[i];
+      const last = i === list.length - 1;
       const kids = this.agentFolded.has(a.address) ? [] : (a.kids ?? []);
       rows.push(v_flex()
         .relative()
         .flex_none()
-        .when(kids.length > 0, el => el.child(div().absolute().left(tree ? 41 : 22).top(22).bottom(0).w(1).bg(t.border)))
+        // 这一支还有下一个 agent 时，上一级的竖线要穿过它的子 agent 行继续向下。
+        .when(kids.length > 0 && !last, el => el.child(treeLine(t, {
+          left: levelX(level) - TREE.pad + railOffset,
+          top: TREE.rowH,
+        })))
         .children([
-          this.agentRow(t, a, tree, undefined, i === list.length - 1 && kids.length === 0),
-          ...kids.map((s) => this.subRow(t, s, pl)),
+          this.agentRow(t, a, tree, undefined, last),
+          ...kids.map((s) => this.subRow(t, s, level)),
         ]));
     }
     return rows;
@@ -810,11 +835,11 @@ export default class Spaces extends View {
     return v_flex()
       .relative()
       .id(`space-${w.id}`)
-      .px(8)
-      .h(rowHeight({ tree }))
+      .px(TREE.pad)
+      .h(TREE.spaceH)
       .flex_none()
       .justify_center()
-      .rounded(8)
+      .rounded(TREE.spaceRadius)
       .role("list_box_option")
       .aria_selected(on)
       .when(on, (el) => el.bg(t.selected))
@@ -851,10 +876,12 @@ export default class Spaces extends View {
       .on_mouse_down("right", () => this.menu(w))
       .child(
         h_flex()
-          .gap(9)
+          .gap(TREE.gap)
           .items_center()
-          .when(Boolean(tree), el => el.pl(22).child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.muted)))
-          .when(!tree, el => el.child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color(MARK_INK).child([...w.name][0]?.toUpperCase() ?? "?")))
+          // 图标槽（18px）与 agent 行同一套：worktree 的 branch 图标占同样的槽，
+          // 名字从同一列开始，竖线才能从槽的中心垂直落下。
+          .when(Boolean(tree), el => el.pl(TREE.step).child(h_flex().size(TREE.iconBox).flex_none().items_center().justify_center().child(svg("mods/workspace-chrome/branch.svg").size(TREE.icon).flex_none().text_color(t.muted))))
+          .when(!tree, el => el.child(h_flex().size(TREE.iconBox).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color(MARK_INK).child([...w.name][0]?.toUpperCase() ?? "?")))
           .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(t.foreground).child(w.name))
           // 需要人的 agent 数:不展开这个 space 也知道它要找你。
           .when(need > 0, el => el.child(div().id(`ag-need-${w.id}`).flex_none().px(5).h(16).rounded(4).bg(needColor + "26").text_size(10).font_semibold().text_color(needColor).items_center().justify_center().tooltip(`${need} need you`).accessibility_label(`${need} need you`).child(String(need))))
