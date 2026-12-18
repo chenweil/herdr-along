@@ -8,7 +8,7 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.30. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.31. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -194,7 +194,7 @@ button, and Float controls and click-to-rename names in pane headers.
   nearest state colour 49 and 78 away in RGB. The letter is dark ink because
   the tile is a background: white on these hues is 2.8:1, the ink 5.3 to
   6.1:1.
-- **Tree lines.** One stroke everywhere: a 1px `border` line, square
+- **Tree lines.** One stroke everywhere: a 2px `border` line, square
   corners, no rounded elbows. It drops from the space row's icon centre
   through a 4px gap and down the left of its agent rows, with a short
   horizontal stub into each row's icon slot; the last row ends it. Children of

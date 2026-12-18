@@ -10,7 +10,7 @@ import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle, InputState, Input } from "gpui-base";
 import { spaces, machines, agents, terminals, focused, panes, run, openOverlay, exec, hc, theme, shared, setShared, setAgentOrder, watchFolder, window, layout, knownAgents, notify } from "herdr";
 import { createParkedOpener } from "./keep.js";
-import { TREE, levelX, railOffset, stubWidth, subRailX } from "./tree.js";
+import { TREE, levelX, railOffset, stubWidth, subRailX, strokeLeft, stubSpan, subRailLeft } from "./tree.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -43,9 +43,9 @@ const RAIL_CELL = 32;
 // stays readable instead of turning into an ellipsis next to a long branch.
 const SIDE_MIN = 48;
 const railCell = (el) => h_flex().flex_none().justify_center().child(el);
-// 树线只有一种：1px 的 border 色，横平竖直，没有圆角。画在拥有它的行（或包着
-// 子级的容器）里；height 省略时从 top 一直通到容器底部。
-function treeLine(t, { left, top = 0, width = 1, height = null }) {
+// 树线只有一种：TREE.line（2px）的 border 色，横平竖直，没有圆角。画在拥有它
+// 的行（或包着子级的容器）里；height 省略时从 top 一直通到容器底部。
+function treeLine(t, { left, top = 0, width = TREE.line, height = null }) {
   return div().absolute().left(left).top(top).w(width)
     .when(height === null, (el) => el.bottom(0))
     .when(height !== null, (el) => el.h(height))
@@ -488,9 +488,9 @@ export default class Spaces extends View {
       .on_click(() => (this.listed.has(k.address) ? run("pane.focus", { terminal: k.address }) : run("terminal.peek", { terminal: k.address })))
       .children(s.lines.flatMap((l, j) => {
         if (!l) return [];
-        const x = subRailX(s.lines.length, j);
-        const out = [treeLine(t, { left: x, top: -drop, height: l === "└" ? rowH / 2 + drop : null })];
-        if (l === "└" || l === "├") out.push(treeLine(t, { left: x, top: rowH / 2 - 0.5, width: stubWidth, height: 1 }));
+        const x = subRailLeft(s.lines.length, j);
+        const out = [treeLine(t, { left: x, top: -drop, height: l === "└" ? rowH / 2 + drop + TREE.line / 2 : null })];
+        if (l === "└" || l === "├") out.push(treeLine(t, { left: x + TREE.line, top: rowH / 2 - TREE.line / 2, width: stubSpan - TREE.line, height: TREE.line }));
         return out;
       }))
       .child(h_flex().size(TREE.iconBox).flex_none().items_center().justify_center().when(Boolean(pic), el => el.child(pic)))
@@ -521,8 +521,8 @@ export default class Spaces extends View {
       .text_size(TREE.text)
       // 与子级同一套树线：竖线沿上一级图标中心垂下，最后一行在行中收口，
       // 横线在行中接到图标槽左缘（1px、border 色、直角）。
-      .when(last !== null, el => el.child(treeLine(t, { left: railOffset, height: last ? rowH / 2 : null })))
-      .when(last !== null, el => el.child(treeLine(t, { left: railOffset, top: rowH / 2 - 0.5, width: stubWidth, height: 1 })))
+      .when(last !== null, el => el.child(treeLine(t, { left: strokeLeft, height: last ? rowH / 2 + TREE.line / 2 : null })))
+      .when(last !== null, el => el.child(treeLine(t, { left: strokeLeft + TREE.line, top: rowH / 2 - TREE.line / 2, width: stubSpan - TREE.line, height: TREE.line })))
       .role("list_box_option")
       .aria_selected(on)
       .when(on, (el) => el.bg(t.selected))
@@ -568,7 +568,7 @@ export default class Spaces extends View {
       .flex_none()
       .relative()
       .ml(levelX(tree ? 2 : 1) - TREE.pad)
-      .child(treeLine(t, { left: railOffset, top: -(TREE.spaceH - TREE.iconBox) / 2 }));
+      .child(treeLine(t, { left: strokeLeft, top: -(TREE.spaceH - TREE.iconBox) / 2 }));
   }
 
   // The rows under one space's row: each agent, then its live sub-agents unless
@@ -588,7 +588,7 @@ export default class Spaces extends View {
         .flex_none()
         // 这一支还有下一个 agent 时，上一级的竖线要穿过它的子 agent 行继续向下。
         .when(kids.length > 0 && !last, el => el.child(treeLine(t, {
-          left: levelX(level) - TREE.pad + railOffset,
+          left: levelX(level) - TREE.pad + strokeLeft,
           top: TREE.rowH,
         })))
         .children([

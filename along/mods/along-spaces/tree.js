@@ -15,13 +15,20 @@ export const TREE = {
   spaceRadius: 8, // space row corner radius
   text: 12,       // agent / sub-agent name size
   status: 14,     // status-mark slot
+  line: 2,        // tree stroke width, px
 };
 
 export const ROOT_X = TREE.pad * 2;                       // first icon slot, inside the padded space row
 export const levelX = (level) => ROOT_X + level * TREE.step; // icon-slot left edge at a tree level
 export const railOffset = -(TREE.step - TREE.iconBox / 2);   // parent icon centre, from a child row's box left
-export const stubWidth = TREE.step - TREE.iconBox / 2;       // rail -> child icon slot
+export const stubWidth = TREE.step - TREE.iconBox / 2;       // rail centre -> child icon slot
+// A stroke is centred on the parent icon centre, so its box starts half a
+// stroke to the left of the centre line; the stub starts there too and runs
+// to the child's icon slot, which keeps the corner square.
+export const strokeLeft = railOffset - TREE.line / 2;
+export const stubSpan = stubWidth + TREE.line / 2;
 // Vertical column x (from the row box left) for column `index` of `columns`
 // in a flat sub-agent list: the last column is the row's own branch, the
 // earlier ones are rails of ancestors that still have siblings below.
 export const subRailX = (columns, index) => TREE.iconBox / 2 - TREE.step * (columns - index);
+export const subRailLeft = (columns, index) => subRailX(columns, index) - TREE.line / 2;

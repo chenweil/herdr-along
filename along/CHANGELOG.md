@@ -2,6 +2,12 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.31 - 2026-12-19
+
+- Make the Spaces tree lines clearer: 2px border-coloured strokes, centred
+  on the parent icon centre, with square corners and no double-drawn elbow
+  overlap.
+
 ## 0.4.30 - 2026-12-18
 
 - Align the sidebar's state marks in one right-hand column across agent and

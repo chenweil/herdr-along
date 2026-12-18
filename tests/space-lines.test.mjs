@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { TREE, levelX, railOffset, stubWidth, subRailX } from '../along/mods/along-spaces/tree.js';
+import { TREE, levelX, railOffset, stubWidth, subRailX, strokeLeft, stubSpan, subRailLeft } from '../along/mods/along-spaces/tree.js';
 
 const source = await readFile(new URL('../along/mods/along-spaces/main.js', import.meta.url), 'utf8');
 
@@ -21,6 +21,8 @@ test('every level indents on one grid and rails land on the parent icon centre',
     assert.equal(levelX(level + 1) + railOffset, levelX(level) + TREE.iconBox / 2, '子级竖线落在父级图标槽中心');
   }
   assert.equal(stubWidth, -railOffset, '横线从竖线接到子级图标槽左缘');
+  assert.equal(strokeLeft, railOffset - TREE.line / 2, '竖线以父图标中心居中');
+  assert.equal(stubSpan, stubWidth + TREE.line / 2, '横线从竖线左缘接到子级图标槽');
   for (let columns = 1; columns <= 4; columns++) {
     assert.equal(subRailX(columns, columns - 1), railOffset, '子级自己的分支列就是父级图标中心');
     for (let index = 0; index < columns; index++) {
@@ -29,8 +31,9 @@ test('every level indents on one grid and rails land on the parent icon centre',
   }
 });
 
-test('tree lines are one stroke: 1px border colour, square corners, drawn through treeLine', () => {
+test('tree lines are one stroke: 2px border colour, square corners, drawn through treeLine', () => {
   const line = source.slice(source.indexOf('function treeLine('), source.indexOf('function treeLine(') + 400);
+  assert.equal(TREE.line, 2, '树线 2px');
   assert.match(line, /\.w\(width\)/, '粗细由调用方给宽度');
   assert.match(line, /\.bg\(t\.border\)/, '统一用 border 色');
   assert.doesNotMatch(line, /rounded/, '树线不拐圆角');
@@ -40,10 +43,10 @@ test('tree lines are one stroke: 1px border colour, square corners, drawn throug
     assert.match(body, /treeLine\(t,/, `${name} 应使用 treeLine`);
     assert.doesNotMatch(body, /border_l\(1\.5\)|t\.input/, `${name} 不再用另一套粗树线`);
   }
-  assert.match(agentRow, /railOffset/, 'agentRow 竖线对齐上一级图标中心');
-  assert.match(agentRow, /width: stubWidth/, 'agentRow 横线等长');
-  assert.match(subRow, /subRailX\(/, 'subRow 各列对齐祖先图标中心');
-  assert.match(subRow, /width: stubWidth/, 'subRow 横线等长');
+  assert.match(agentRow, /strokeLeft/, 'agentRow 竖线以父图标中心居中');
+  assert.match(agentRow, /width: stubSpan/, 'agentRow 横线等长');
+  assert.match(subRow, /subRailLeft\(/, 'subRow 各列以祖先图标中心居中');
+  assert.match(subRow, /width: stubSpan/, 'subRow 横线等长');
   assert.match(method('agentRows'), /kids\.length > 0 && !last[\s\S]*?treeLine\(t,/, '上一级竖线穿过子行继续向下');
 });
 
