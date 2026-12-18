@@ -69,3 +69,12 @@ test('agent and sub-agent rows share one set of row metrics and icon slots', () 
   assert.match(space, /\.size\(TREE\.iconBox\)/, 'space 图标槽与 agent 行一致');
   assert.match(space, /\.pl\(TREE\.step\)/, 'worktree 行缩进一个步长');
 });
+
+test('Needs you rows keep element ids distinct from the space tree rows', () => {
+  const agentRow = method('agentRow');
+  assert.match(agentRow, /agentRow\(t, a, tree, name, last = null, key = "ag"\)/, 'agentRow 接受 identity 前缀');
+  assert.match(agentRow, /\.id\(\`\$\{key\}-\$\{a\.address\}\`\)/, '行 id 用前缀区分');
+  assert.match(agentRow, /id\(\`\$\{key\}-fold-\$\{a\.address\}\`\)/, '折叠按钮 id 同样区分');
+  const urgent = method('needsYouRows');
+  assert.match(urgent, /"ag-urgent"\)/, '置顶行用独立前缀，免得和树里的同名行撞 identity');
+});

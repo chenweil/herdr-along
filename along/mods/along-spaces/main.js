@@ -502,7 +502,7 @@ export default class Spaces extends View {
   // sits one level deeper past its branch icon; a main checkout's agents sit at
   // level 1, a worktree's at level 2. `last` is null for rows with no tree line
   // (Needs you, Elsewhere): no connector, just the row.
-  agentRow(t, a, tree, name, last = null) {
+  agentRow(t, a, tree, name, last = null, key = "ag") {
     const pic = this.agentIcon(a.program, TREE.icon, t.muted);
     const on = this.shownAgent === a.address || Boolean(a.focused);
     const machine = a.address.includes("/") ? a.address.split("/")[0] : null;
@@ -510,7 +510,7 @@ export default class Spaces extends View {
     const rowH = TREE.rowH;
     return h_flex()
       .relative()
-      .id(`ag-${a.address}`)
+      .id(`${key}-${a.address}`)
       .ml(levelX(tree ? 2 : 1) - TREE.pad)
       .pr(TREE.pad)
       .h(rowH)
@@ -532,7 +532,7 @@ export default class Spaces extends View {
         cx.stop_propagation();
         this.beginRename(a, cx);
       })
-      .child(div().id(`ag-fold-${a.address}`).size(TREE.iconBox).flex_none().flex().items_center().justify_center()
+      .child(div().id(`${key}-fold-${a.address}`).size(TREE.iconBox).flex_none().flex().items_center().justify_center()
         .when(subs > 0, el => el.role("button").accessibility_label(this.agentFolded.has(a.address) ? "Expand sub-agents" : "Collapse sub-agents"))
         .when(subs > 0, el => el.on_click((_e, cx) => {
           cx.stop_propagation();
@@ -684,7 +684,9 @@ export default class Spaces extends View {
     const head = h_flex().id("agents-needs-you").px(8).pt(8).h(26).flex_none().gap(6).items_center()
       .child(div().text_size(11).font_semibold().text_color(c).child("Needs you"))
       .child(div().px(5).rounded(4).bg(c + "26").text_size(10).font_semibold().text_color(c).child(String(this.urgent.length)));
-    return [head, ...this.urgent.map((u) => this.agentRow(t, u.agent, false, `${u.space ? `${u.space} · ` : ""}${u.agent.rowName}`))];
+    // 置顶行和 space 树里的同名行是两个元素：element id 要用不同的前缀，
+    // 否则同一个 agent 的置顶行与原地行会共用 identity，原地行的点击不生效。
+    return [head, ...this.urgent.map((u) => this.agentRow(t, u.agent, false, `${u.space ? `${u.space} · ` : ""}${u.agent.rowName}`, null, "ag-urgent"))];
   }
 
   // 这个 space 里在等人的 agent 数(含子 agent)。

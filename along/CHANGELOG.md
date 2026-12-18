@@ -2,6 +2,13 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.32 - 2026-12-19
+
+- Fix clicking an agent's row in its space tree while the agent is also pinned
+  at the top under "Needs you": the pinned row and the tree row shared the same
+  element id, so the second row's click did nothing. Needs-you rows now use
+  their own id prefix, and clicking either row switches to the agent's pane.
+
 ## 0.4.31 - 2026-12-19
 
 - Make the Spaces tree lines clearer: 2px border-coloured strokes, centred
