@@ -25,7 +25,7 @@ Two packages, one repo:
 
 | Folder | Kind | Version | What it is |
 | --- | --- | --- | --- |
-| [`along/`](along/) | layout | 0.4.32 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
+| [`along/`](along/) | layout | 0.4.33 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
 | [`along-panels/`](along-panels/) | mod | 0.4.29 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
 
 Each folder has its own `RECIPE.md` (the brief another agent builds it from)
@@ -40,14 +40,31 @@ changes, bump both together and add the entry to the top of its changelog.
 
 ## Install
 
-Tell your agent:
+For a fresh install, run this from the repository root (requires a POSIX
+shell and Python 3):
+
+```sh
+sh along/install.sh
+```
+
+Restart Herdr and select the `along` layout. The installer includes the
+CodeBuddy and MiniMax Code (`mcode`) icons. It uses `HERDR_APP_HOME` or
+`~/.config/herdr-app` and stops if an Along layout or mod already exists.
+
+Already using Along? Run `sh along/program-icons/install.sh` to add both
+icons without reinstalling the layout. This backs up `programs.json` and
+updates the two icon mappings live. See the [manual steps](along/program-icons/README.md)
+for systems without a shell or Python.
+
+Or tell your agent:
 
 ```
-Read ~/.config/herdr-app/AGENTS.md, then add this layout:
+Read ~/.config/herdr-app/AGENTS.md, then install this layout including
+the CodeBuddy and MiniMax Code program icons as described in RECIPE.md:
 https://github.com/chenweil/herdr-along/tree/main/along
 ```
 
-or, for the panels alone:
+For the panels alone:
 
 ```
 Read ~/.config/herdr-app/AGENTS.md, then add this mod:
@@ -55,20 +72,14 @@ https://github.com/chenweil/herdr-along/tree/main/along-panels
 ```
 
 By hand: copy `along/layouts/` (`along.json` and its `along.svg` thumbnail) into `~/.config/herdr-app/layouts/`
-and each folder in `along/mods/` into `~/.config/herdr-app/mods/`, then
+and each folder in `along/mods/` into `~/.config/herdr-app/mods/`,
+install both [program icons](along/program-icons/README.md), then
 restart Herdr and switch to the `along` layout. For the panels alone, copy
 `along-panels/mods/` into `~/.config/herdr-app/mods/` instead and add a block
 that shows `along-files` to your layout.
 
 Choose `along/` when you want the complete layout. Choose `along-panels/` when
 you already have a layout and only want the Files, Changes and Machines tools.
-
-Optional: `along/program-icons/` carries two PNGs that give CodeBuddy and
-MiniMax Code their own mark in Herdr's program table instead of the generic
-`agent.svg`. They are not part of the layout; `sh along/program-icons/install.sh`
-copies them into `my-icons/` and merges the two entries into `programs.json`
-(creating both when the machine has neither). See
-[its README](along/program-icons/README.md).
 
 ## What it runs
 

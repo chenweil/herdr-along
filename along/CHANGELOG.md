@@ -2,6 +2,12 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.33 - 2026-12-22
+
+- Include CodeBuddy and MiniMax Code icons in full Along installs. The new
+  `sh along/install.sh` installs the layout, mods and icons together.
+  Icon updates preserve custom launch commands, names and process aliases.
+
 ## 0.4.32 - 2026-12-19
 
 - Fix clicking an agent's row in its space tree while the agent is also pinned

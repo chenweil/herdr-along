@@ -8,11 +8,20 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.32. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.33. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
 want it different, build it again from here.
+
+## Install
+
+Include both program icons on every full install. Run `sh install.sh` from
+this folder for a fresh install (POSIX shell and Python 3). If copying the
+layout and mods manually or updating an existing install, also run
+`sh program-icons/install.sh` against the same Herdr home or follow
+[the manual merge instructions](program-icons/README.md). Verify that
+both icon paths in `programs.json` resolve to PNGs in that home.
 
 ## What you see
 
@@ -345,16 +354,10 @@ button, and Float controls and click-to-rename names in pane headers.
 - **Art:** four SVGs in `along-files/` (chevron down, chevron right, file,
   folder) and one copy icon in `along-menu/`. They are the shipped panels'
   icons.
-- **Program icons**, `program-icons/` (optional): two PNGs that give CodeBuddy
-  and MiniMax Code their own mark in the app's program table, where both
-  otherwise show the generic `icons/agent.svg`. Herdr has no entry for either
-  program and `icons/` belongs to Herdr, so the files go into
-  `~/.config/herdr-app/my-icons/` and two entries are merged into
-  `programs.json` (per-machine config). The layout and the mods never
-  reference them: leave the folder out and Along is unchanged. `install.sh`
-  there does both steps (it creates `my-icons/` and `programs.json` on a
-  machine that has neither, backs the file up, and only replaces those two
-  entries); `program-icons/README.md` has the same steps by hand.
+- **Program icons**, `program-icons/`: copy the CodeBuddy and MiniMax Code
+  PNGs into `my-icons/` and merge their entries into the user's
+  `programs.json`. Herdr supplies these icons to all mods through the
+  program table. Keep existing launch commands, names and process aliases.
 
 ## Watch out
 

@@ -20,7 +20,8 @@ cp "$here/minimax-code.png" "$icons/minimax-code.png"
 
 stamp=$(date +%Y%m%d-%H%M%S)
 if [ -f "$programs" ]; then
-  cp "$programs" "$programs.bak-along-$stamp"
+  backup=$(mktemp "$programs.bak-along-$stamp.XXXXXX")
+  cp "$programs" "$backup"
 fi
 
 python3 - "$programs" <<'PY'
@@ -37,20 +38,18 @@ if os.path.exists(path):
         data = json.loads(text)
 
 programs = data.setdefault("programs", {})
-programs["codebuddy"] = {
-    "name": "CodeBuddy",
-    "icon": "my-icons/codebuddy.png",
-    "tint": False,
-    "run": ["codebuddy"],
-    "match": ["codebuddy-code"],
-}
-programs["mcode"] = {
-    "name": "MiniMax Code",
-    "icon": "my-icons/minimax-code.png",
-    "tint": False,
-    "run": ["mcode"],
-    "match": ["mcode", "minimax-code"],
-}
+for key, name, icon, aliases in (
+    ("codebuddy", "CodeBuddy", "codebuddy.png", ["codebuddy-code"]),
+    ("mcode", "MiniMax Code", "minimax-code.png", ["mcode", "minimax-code"]),
+):
+    entry = programs.setdefault(key, {})
+    entry.setdefault("name", name)
+    entry.setdefault("run", [key])
+    matches = entry.setdefault("match", [])
+    for alias in aliases:
+        if alias not in matches:
+            matches.append(alias)
+    entry.update(icon="my-icons/" + icon, tint=False)
 
 os.makedirs(os.path.dirname(path), exist_ok=True)
 with open(path, "w", encoding="utf-8") as handle:
@@ -59,4 +58,4 @@ PY
 
 echo "icons:    $icons/codebuddy.png, $icons/minimax-code.png"
 echo "programs: $programs"
-echo "Herdr applies programs.json live; no restart needed."
+echo "Herdr applies programs.json live."

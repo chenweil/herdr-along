@@ -8,21 +8,26 @@ whole file over the one you already have.
 
 ## Install
 
+The full Along installer includes these icons. To update just the icons,
+run this from the repository root:
+
 ```sh
 sh along/program-icons/install.sh
 ```
 
 It copies the two PNGs into `my-icons/`, merges the two entries into
 `programs.json` (creating either if the machine has none) and backs up
-`programs.json` first. Running it twice is safe: it replaces only these two
-entries and leaves every other program alone. It reads `HERDR_APP_HOME` when
+`programs.json` first. Running it twice is safe: it updates the two icons and tint
+settings, adds missing aliases and preserves existing names and launch commands. It reads `HERDR_APP_HOME` when
 set, so a second window's home works too.
 
 ## By hand
 
 1. Copy the two PNGs into `~/.config/herdr-app/my-icons/`. Not `icons/`:
    Herdr writes that folder itself and updates may rewrite it.
-2. Merge this into `programs.json`, inside `programs`:
+2. Back up `programs.json` and merge these entries under `programs`. For
+   existing entries, update `icon` and `tint`, append missing matches, and
+   keep any existing `name`, `run` and other fields:
 
 ```json
 "codebuddy": { "name": "CodeBuddy", "icon": "my-icons/codebuddy.png", "tint": false,
