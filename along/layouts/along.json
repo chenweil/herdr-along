@@ -5,14 +5,9 @@
     "hflow": {
       "kind": "switch",
       "label": "hflow",
-      "description": "The hflow board in the sidebar. Requires herdr-flow 0.20.0 or later; install it first. Off by default.",
+      "description": "Show the hflow board. If herdr-flow 0.20.0 or later is missing, open the installation guide.",
       "default": false,
       "set": {
-        "on": {
-          "hflow": {
-            "hidden": false
-          }
-        },
         "off": {
           "hflow": {
             "hidden": true
@@ -177,6 +172,7 @@
                     {
                       "id": "hflow-progress",
                       "type": "block",
+                      "hidden": true,
                       "content": {
                         "mod": "hflow-progress"
                       }

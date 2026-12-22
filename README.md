@@ -25,7 +25,7 @@ Two packages, one repo:
 
 | Folder | Kind | Version | What it is |
 | --- | --- | --- | --- |
-| [`along/`](along/) | layout | 0.4.33 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
+| [`along/`](along/) | layout | 0.4.34 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
 | [`along-panels/`](along-panels/) | mod | 0.4.29 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
 
 Each folder has its own `RECIPE.md` (the brief another agent builds it from)
@@ -81,6 +81,25 @@ that shows `along-files` to your layout.
 Choose `along/` when you want the complete layout. Choose `along-panels/` when
 you already have a layout and only want the Files, Changes and Machines tools.
 
+## Optional hflow board
+
+On macOS or Linux, set `sourceDir` in `$HERDR_APP_HOME/hflow.json`
+(default `~/.config/herdr-app/hflow.json`) to the absolute path of a trusted
+local herdr-flow checkout. Use Python 3.11+ and herdr-flow 0.20.0+.
+
+```json
+{ "sourceDir": "/absolute/path/to/herdr-flow" }
+```
+
+Turn on **Settings → Look → Layout → hflow**. If setup is needed, review
+the path and choose **Install**. The checkout's installer can replace the
+CLI, agent skill and both panel copies. Along checks the result and shows
+the board. **Cancel** leaves the switch on for manual installation. Turn it
+off and on again to reopen setup. Turning it off preserves workflow data.
+
+Without a supported local path, Along shows manual instructions. An optional
+`installCommand` string can be copied there. Along never executes that string.
+
 ## What it runs
 
 These mods are trusted code, not sandboxed. They run local programs and read
@@ -92,13 +111,12 @@ files:
   legacy profile recovery and "+ Add machine"
   (`hc machine add`, then `hc machine ls` every two seconds while the dialog is
   open).
-- `readTextFile` for the previews, inside the focused pane's folder, and to read
-  `~/.config/herdr-app/hflow.json` (`installCommand`) when the `hflow` switch is
-  on and the runtime is missing.
-- `hflow --version` and a `mods/` directory check under `appHome()` (via `sh` or
-  `powershell`) when the `hflow` layout switch is on, to detect whether
-  `herdr-flow` and its mods are ready (rechecked every 60 seconds only while
-  unready; skipped during `herdr-app check`). Along **never** runs an installer.
+- `readTextFile` for previews and the local hflow configuration.
+- `hflow --version` and panel file checks via `sh` or `powershell` when hflow
+  is on. While setup is incomplete, Along checks again every 60 seconds.
+  After confirmation, it runs `<sourceDir>/scripts/hflow install --json
+  --app-home <appHome>` locally. Checks and installation are skipped during
+  `herdr-app check`.
 - **The Changes panel commits.** Its Commit button stages the paths in the
   displayed list with `git add -- <paths>`, then runs `git commit -m <message>`
   in the repository root. Anything you already staged is also committed.

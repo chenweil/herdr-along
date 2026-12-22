@@ -33,7 +33,9 @@ test("hflow off branch hides both hflow sidebar block and hflow-progress right p
     hflow: { hidden: true },
     "hflow-progress": { hidden: true },
   });
-  assert.deepEqual(opt.set?.on, {
-    hflow: { hidden: false },
-  });
+  // Herdr 0.1.21 blocks On when a visibility patch reveals a missing mod.
+  for (const id of ["hflow", "hflow-progress"]) {
+    assert.equal(findNode(layout, id).hidden, true);
+    assert.equal(opt.set?.on?.[id], undefined);
+  }
 });

@@ -2,6 +2,13 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.34 - 2026-12-23
+
+- Enable the hflow switch on a fresh install without either panel. Along
+  checks the CLI version and panel files, offers to install from a configured
+  local checkout on macOS and Linux, and shows the board after verification.
+  Installation requires a click. Existing copy-only commands stay copy-only.
+
 ## 0.4.33 - 2026-12-22
 
 - Include CodeBuddy and MiniMax Code icons in full Along installs. The new

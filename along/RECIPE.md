@@ -8,7 +8,7 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.33. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.34. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -42,9 +42,9 @@ button, and Float controls and click-to-rename names in pane headers.
   a third stack child (`hflow-progress`) and a sidebar board (`hflow`) under
   the spaces list. The layout declares one `hflow` switch option, off by
   default: `off` hides both `hflow` and `hflow-progress` (so the right panel
-  falls back to Files), while `on` shows `hflow` without overriding
-  `hflow-progress` (the board's 进度图 button opens and closes it). With the
-  switch off the shipped layout needs no `hflow` mods to look right.
+  falls back to Files). Both nodes start hidden. Leave `set.on` absent so
+  Herdr can enable the switch on a fresh machine. Once ready, Along shows
+  both nodes without selecting the progress chart or opening its parent.
   Terminals get 14px of horizontal and 12px of vertical padding, and panes
   are 10px-radius cards with a 1px border that turns into the accent color
   when focused. A floated pane opens up to 1200px wide by 1100px tall. Its
@@ -268,12 +268,15 @@ button, and Float controls and click-to-rename names in pane headers.
     they would squeeze the name, then the name drops leaving only the icon,
     then the rail hides the brand. When the `hflow` layout switch is on (and
     not during `herdr-app check`), it uses `./hflow-guide.js` to probe
-    `hflow --version` and both mod directories under `appHome()/mods/`
-    (`hflow-status`, `hflow-progress`). While unready, it reads
-    `installCommand` from `~/.config/herdr-app/hflow.json` (omitting any
-    command or URL when absent), opens a one-time English guide dialog via
-    `along-menu` recorded in `shared("along.hflow.guided")`, and rechecks
-    every 60s; once ready, it stops rechecking and clears the flag.
+    `hflow --version` (0.20.0+) and the manifest, main and library files
+    for `hflow-status` and `hflow-progress`. When setup is incomplete, read
+    `appHome()/hflow.json`. An absolute local `sourceDir` on macOS or Linux
+    opens the `along-chrome` setup dialog showing the checkout and what will
+    change. Only Install or Retry runs the fixed installer. Check the source
+    again before execution and verify readiness afterwards. Otherwise use
+    `along-menu` with optional copy-only `installCommand`. Remember the guide
+    in `shared("along.hflow.guided")` until ready or explicitly re-enabled.
+    Recheck every 60 seconds while enabled and unready.
   - `along-pane/` — both the pane header (default props) and the floating
     window's bar (`props: { mode: "float", terminal }`), split into a thin
     GPUI view (`main.js`) and a pure Float lifecycle module (`float.js`).
@@ -349,7 +352,8 @@ button, and Float controls and click-to-rename names in pane headers.
   or `exec("powershell")` to list a folder and check `appHome()/mods/`;
   `exec("git")` for the root, status, diffs, `add` and `commit`;
   `exec("hc")` for machines; `exec("hflow", ["--version"])` to probe
-  readiness (never installs); `readTextFile` for previews and
+  readiness, `exec("<sourceDir>/scripts/hflow", ["install", "--json",
+  "--app-home", appHome()])` after confirmation, `readTextFile` for previews and
   `~/.config/herdr-app/hflow.json`; `watchFolder` for live refresh.
 - **Art:** four SVGs in `along-files/` (chevron down, chevron right, file,
   folder) and one copy icon in `along-menu/`. They are the shipped panels'

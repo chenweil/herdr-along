@@ -50,7 +50,7 @@ _Avoid_: Helper, child terminal
 ### hflow
 
 **hflow Switch**:
-The layout option that decides whether Along shows the **hflow Board**; on lets it run, off hides it and stops its work. It never installs or removes the runtime.
+The layout option that decides whether Along shows the **hflow Board**; on lets it run, off hides it and stops its work. If setup is needed, Along offers installation from a configured local checkout. Only an explicit confirmation starts it.
 _Avoid_: Plugin toggle, feature flag
 
 **hflow Board**:
@@ -58,7 +58,7 @@ The sidebar block and the progress panel that project hflow's state; they hold n
 _Avoid_: hflow panel, dashboard
 
 **hflow Ready**:
-`hflow` is on `PATH` and both hflow mods are installed; only then may the **hflow Board** render.
+`hflow` 0.20.0+ is on `PATH` and both hflow mods have their runtime files; only then may the **hflow Board** render.
 _Avoid_: Installed, available
 
 **Install Command**:

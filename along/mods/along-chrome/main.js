@@ -4,9 +4,9 @@
 // Machines. Everything else matches the shipped mod.
 
 import { View, div, image, svg } from "gpui-kit";
-import { h_flex } from "gpui-base";
-import { theme, run, window, shared, setShared, updates, layout, layoutOptions, settings, openOverlay, exec, readTextFile, appHome, checking } from "herdr";
-import { HFLOW_GUIDED_KEY, HFLOW_RECHECK_MS, evaluateHflowGuide, shouldScheduleRecheck, probeHflowReady, readInstallCommand, buildGuideTarget } from "./hflow-guide.js";
+import { h_flex, v_flex } from "gpui-base";
+import { theme, run, window, shared, setShared, updates, layout, layoutOptions, settings, props, openOverlay, closeOverlay, notify, exec, readTextFile, appHome, checking } from "herdr";
+import { HFLOW_GUIDED_KEY, HFLOW_RECHECK_MS, evaluateHflowGuide, shouldScheduleRecheck, probeHflowReady, installHflow, readHflowConfig, buildGuideTarget } from "./hflow-guide.js";
 
 const UNSET = Symbol("unset");
 
@@ -29,6 +29,19 @@ function toggleSidebar() {
   // Mods edited before the rail went by width still read the flag.
   setShared("sidebar.collapsed", !narrow());
   run("layout.resize", { id: "sidebar", px: narrow() ? (shared("sidebar.width") ?? 268) : window()?.platform === "macos" ? 76 : 44 });
+}
+
+function hflowHost() {
+  return { exec, readTextFile, appHome, platform: window()?.platform };
+}
+
+// Both nodes start hidden so Settings can enable hflow before its mods exist.
+// Revealing the stack child leaves Files / Changes and the panel itself alone.
+function showHflow() {
+  const root = layout();
+  for (const id of ["hflow", "hflow-progress"]) {
+    if (find(root, id)?.hidden) run("layout.show", { id });
+  }
 }
 
 export default class AlongChrome extends View {
@@ -72,7 +85,10 @@ export default class AlongChrome extends View {
     if (checking()) return;
     // 第二道闸门：边沿比较挡住常规重绘，只在首次渲染或开关值变化时进入。
     if (switchValue === this.lastSwitch) return;
+    const turnedOn = this.lastSwitch === false && switchValue === true;
     this.lastSwitch = switchValue;
+    // A deliberate off → on is a new request, even after Cancel or a config edit.
+    if (turnedOn && shared(HFLOW_GUIDED_KEY)) setShared(HFLOW_GUIDED_KEY, false);
     const { enabled } = evaluateHflowGuide({ switchValue, ready: null, guided: false });
     if (!enabled || switchValue !== true) {
       this.probeSeq++;
@@ -85,7 +101,7 @@ export default class AlongChrome extends View {
 
   probeHflow(cx) {
     const seq = ++this.probeSeq;
-    const host = { exec, readTextFile, appHome, platform: window()?.platform };
+    const host = hflowHost();
     cx.spawn(async (spawnCx) => {
       const ready = await probeHflowReady(host);
       if (seq !== this.probeSeq) return;
@@ -97,17 +113,21 @@ export default class AlongChrome extends View {
         return;
       }
       if (ready) {
+        showHflow();
         this.stopRecheck();
         if (decision.clearGuided) setShared(HFLOW_GUIDED_KEY, false);
         return;
       }
       if (decision.showGuide) {
-        const installCommand = await readInstallCommand(host);
-        if (seq !== this.probeSeq) return;
+        const { sourceDir, installCommand } = await readHflowConfig(host);
+        if (seq !== this.probeSeq || layoutOptions()?.hflow !== true) return;
         // 再次核对持久化标志，避免重复弹框；状态单一事实源留在 shared()。
         if (!shared(HFLOW_GUIDED_KEY)) {
           setShared(HFLOW_GUIDED_KEY, true);
-          openOverlay({
+          openOverlay(sourceDir ? {
+            mod: "along-chrome", kind: "dialog", width: 440, height: 268,
+            props: { mode: "hflow-setup", sourceDir },
+          } : {
             mod: "along-menu",
             kind: "dialog",
             width: 360,
@@ -122,6 +142,50 @@ export default class AlongChrome extends View {
     });
   }
 
+  install(cx) {
+    if (this.installing || checking() || layoutOptions()?.hflow !== true) return;
+    const { sourceDir, overlay } = props();
+    this.installing = true;
+    this.installError = null;
+    cx.notify();
+    cx.spawn(async cx => {
+      try {
+        await installHflow(hflowHost(), sourceDir, () => layoutOptions()?.hflow === true);
+      } catch (error) {
+        this.installing = false;
+        this.installError = error.message || String(error);
+        cx.notify();
+        return;
+      }
+      if (layoutOptions()?.hflow === true) showHflow();
+      setShared(HFLOW_GUIDED_KEY, false);
+      notify({ title: "hflow installed", level: "success" });
+      closeOverlay(overlay);
+    });
+  }
+
+  renderSetup() {
+    const t = theme();
+    const { sourceDir, overlay } = props();
+    const action = (id, label, primary, click) =>
+      h_flex().id(id).h(32).px(14).rounded(7).items_center().role("button").accessibility_label(label)
+        .bg(primary ? t.solid : t.raised).text_color(primary ? t.solid_foreground : t.foreground)
+        .when(!this.installing, el => el.cursor_pointer().hover(s => s.opacity(0.88)).on_click(click))
+        .child(label);
+    return v_flex().id("hflow-setup").size_full().p(18).gap(12).rounded(10)
+      .bg(t.popover).text_color(t.foreground).text_size(13)
+      .child(div().font_semibold().text_size(16).child("Set up hflow"))
+      .child(v_flex().id("hflow-details").flex_1().min_h(0).overflow_y_scrollbar().gap(8)
+        .child(div().child("Run scripts/hflow install from this local checkout? This installs or replaces the CLI, agent skill and both Herdr panels."))
+        .child(div().text_color(t.muted).child(sourceDir))
+        .child(div().text_color(t.muted).child("Requires Python 3.11+ and herdr-flow 0.20.0+."))
+        .when(Boolean(this.installError), el => el.child(div().text_color(t.ansi1).child(this.installError))))
+      .child(h_flex().justify_end().gap(8)
+        .when(!this.installing, el => el.child(action("cancel", "Cancel", false, () => closeOverlay(overlay))))
+        .child(action("install", this.installing ? "Installing…" : this.installError ? "Retry" : "Install",
+          true, (_event, cx) => this.install(cx))));
+  }
+
   // label 是画出来的东西（图标或「⋯」），name 是读屏软件念的名字。
   button(id, label, name, action) {
     const t = theme();
@@ -129,6 +193,7 @@ export default class AlongChrome extends View {
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(action).child(label);
   }
   render(cx) {
+    if (props()?.mode === "hflow-setup") return this.renderSetup();
     // layoutOptions() 是响应式读接口，没有独立变更回调；spec 明确在首次渲染与开关值变化时触发探测。
     // 副作用由两道闸门守住：checking() 跳过检查期，lastSwitch 边沿比较挡住常规重绘。
     this.syncHflowGuide(layoutOptions()?.hflow, cx);

@@ -5,7 +5,7 @@ import {
   evaluateHflowGuide,
   shouldScheduleRecheck,
   probeHflowReady,
-  readInstallCommand,
+  readHflowConfig,
   buildGuideTarget,
 } from "../along/mods/along-chrome/hflow-guide.js";
 
@@ -70,7 +70,7 @@ test("guide lifecycle self-heals after runtime becomes ready and is later remove
   assert.equal(d.showGuide, true);
 });
 
-test("probeHflowReady requires both hflow CLI and both mod directories", async () => {
+test("probeHflowReady requires both hflow CLI and both panel file sets", async () => {
   const makeHost = ({ cliCode = 0, cliThrows = false, modsCode = 0, platform = "macos" }) => ({
     appHome: () => "/Users/test/.config/herdr-app",
     platform,
@@ -94,15 +94,17 @@ test("probeHflowReady requires both hflow CLI and both mod directories", async (
   assert.equal(await probeHflowReady(makeHost({ cliThrows: true, modsCode: 0 })), false);
 });
 
-test("readInstallCommand reads installCommand from appHome/hflow.json and handles missing/empty", async () => {
-  const readWith = (payload) =>
-    readInstallCommand({
+test("readHflowConfig reads installCommand from appHome/hflow.json and handles missing/empty", async () => {
+  const readWith = async (payload) => {
+    const config = await readHflowConfig({
       appHome: () => "/Users/test/.config/herdr-app",
       async readTextFile(path) {
         assert.equal(path, "/Users/test/.config/herdr-app/hflow.json");
         return payload;
       },
     });
+    return config.installCommand;
+  };
 
   assert.equal(await readWith(JSON.stringify({ installCommand: "  brew install example  " })), "brew install example");
   assert.equal(await readWith(JSON.stringify({ installCommand: "   " })), null);
@@ -123,7 +125,7 @@ test("buildGuideTarget provides copy action when configured and omits any URL wh
   assert.equal(withoutCmd.actions[0].copy, undefined);
   const serialized = JSON.stringify(withoutCmd);
   assert.doesNotMatch(serialized, /https?:\/\/|git@|\.git/i);
-  assert.match(withoutCmd.title, /not installed/i);
+  assert.match(withoutCmd.title, /set up hflow/i);
   assert.ok(withoutCmd.actions[0].accessibilityLabel);
 });
 
@@ -134,4 +136,15 @@ test("shouldScheduleRecheck only schedules 60s recheck when switch is on and run
   assert.equal(shouldScheduleRecheck({ switchValue: true, ready: null }), false);
   assert.equal(shouldScheduleRecheck({ switchValue: false, ready: false }), false);
   assert.equal(shouldScheduleRecheck({ switchValue: undefined, ready: false }), false);
+});
+
+test("only supported release versions can make the CLI ready", async () => {
+  for (const [stdout, ready] of [
+    ["hflow 0.19.99", false], ["hflow 0.20.0\n", true], ["0.21.1", true],
+    ["hflow 1.0.0", true], ["hflow unknown", false], ["0.20.0-rc.1", false],
+  ]) {
+    assert.equal(await probeHflowReady({
+      appHome: () => "/app", exec: async () => ({ code: 0, stdout }),
+    }), ready, stdout);
+  }
 });

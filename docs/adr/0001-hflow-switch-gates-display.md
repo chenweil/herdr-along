@@ -1,5 +1,7 @@
 # The hflow switch gates the display, not the install
 
+> [ADR 0002](0002-hflow-local-setup.md) supersedes the installation and readiness decisions for Along 0.4.34.
+
 Along is a public repo; the hflow runtime it can show is not. A layout option can only patch node fields — it cannot run a command, copy a file, or refuse a value — and herdr never unmounts a mod that has started. So the switch cannot mean "install" or "unload": it can only mean "show, and let it work" or "hide, and make it stop".
 
 ## Decision

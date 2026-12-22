@@ -26,19 +26,18 @@ export function joinPath(base, ...parts) {
   return [cleanBase, ...cleanParts].join(sep);
 }
 
-// 探测两个事实：hflow --version 成功，且 appHome()/mods/ 下两个 mod 目录都存在。
+// 检查 CLI 最低版本和两个面板的运行文件。
 export async function probeHflowReady(host) {
   const home = host?.appHome?.();
   if (!home || typeof host?.exec !== "function") return false;
 
-  let cliOk = false;
   try {
     const res = await host.exec("hflow", ["--version"]);
-    cliOk = res?.code === 0;
+    const version = /^(?:hflow\s+)?(\d+)\.(\d+)\.\d+$/.exec(res?.stdout?.trim());
+    if (res?.code !== 0 || !version || (Number(version[1]) === 0 && Number(version[2]) < 20)) return false;
   } catch {
-    cliOk = false;
+    return false;
   }
-  if (!cliOk) return false;
 
   const statusDir = joinPath(home, "mods", HFLOW_MOD_DIRS[0]);
   const progressDir = joinPath(home, "mods", HFLOW_MOD_DIRS[1]);
@@ -46,29 +45,55 @@ export async function probeHflowReady(host) {
   try {
     if (host.platform === "windows") {
       const q = (s) => `'${s.replaceAll("'", "''")}'`;
-      const cmd = `if ((Test-Path -LiteralPath ${q(statusDir)} -PathType Container) -and (Test-Path -LiteralPath ${q(progressDir)} -PathType Container)) { exit 0 } else { exit 1 }`;
+      const cmd = `foreach ($dir in @(${q(statusDir)}, ${q(progressDir)})) {
+        foreach ($file in 'mod.json', 'main.js', 'lib.js') {
+          if (!(Test-Path -LiteralPath (Join-Path $dir $file) -PathType Leaf)) { exit 1 }
+        }
+      }`;
       const res = await host.exec("powershell", ["-NoProfile", "-Command", cmd]);
       return res?.code === 0;
     }
-    const res = await host.exec("sh", ["-c", 'test -d "$1" && test -d "$2"', "hflow-probe", statusDir, progressDir]);
+    const res = await host.exec("sh", ["-c", `
+      for dir do
+        for file in mod.json main.js lib.js; do
+          test -f "$dir/$file" || exit 1
+        done
+      done`, "hflow-probe", statusDir, progressDir]);
     return res?.code === 0;
   } catch {
     return false;
   }
 }
 
-// 从 ~/.config/herdr-app/hflow.json（appHome()/hflow.json）读取 installCommand。
-export async function readInstallCommand(host) {
-  const home = host?.appHome?.();
-  if (!home || typeof host?.readTextFile !== "function") return null;
+// Only the local app configuration can supply a checkout. installCommand stays copy-only.
+export async function readHflowConfig(host) {
+  let config;
   try {
-    const raw = await host.readTextFile(joinPath(home, "hflow.json"));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    const cmd = typeof parsed?.installCommand === "string" ? parsed.installCommand.trim() : "";
-    return cmd || null;
+    config = JSON.parse(await host.readTextFile(joinPath(host.appHome(), "hflow.json")));
   } catch {
-    return null;
+    // Missing or malformed configuration falls back to the manual setup guide.
+  }
+  const path = config?.sourceDir;
+  const local = host.platform !== "windows" && typeof path === "string" &&
+    /^\/[^/]/.test(path) && !path.includes("\\") && !/[\x00-\x1f\x7f]/.test(path);
+  return {
+    sourceDir: local ? path : null,
+    installCommand: typeof config?.installCommand === "string" ? config.installCommand.trim() || null : null,
+  };
+}
+
+export async function installHflow(host, confirmedDir, enabled) {
+  const { sourceDir } = await readHflowConfig(host);
+  if (!sourceDir || sourceDir !== confirmedDir || !enabled()) {
+    throw new Error("Setup changed. Turn hflow off and on to reopen setup.");
+  }
+  const result = await host.exec(joinPath(sourceDir, "scripts", "hflow"),
+    ["install", "--json", "--app-home", host.appHome()], { timeout: 120_000 });
+  if (result.code !== 0) {
+    throw new Error(result.stderr?.trim() || result.stdout?.trim() || `Installer exited with code ${result.code}.`);
+  }
+  if (!await probeHflowReady(host)) {
+    throw new Error("Setup could not verify hflow 0.20.0+ on PATH and both panels. Check Herdr’s PATH and your Python version.");
   }
 }
 
@@ -77,8 +102,8 @@ export function buildGuideTarget(installCommand) {
   const cmd = typeof installCommand === "string" ? installCommand.trim() : "";
   if (cmd) {
     return {
-      title: "hflow is not installed",
-      message: "Install herdr-flow 0.20.0 or later; the board appears automatically once installed.",
+      title: "Set up hflow",
+      message: "Install herdr-flow 0.20.0 or later with both panels. The board will appear automatically.",
       actions: [
         {
           label: "Copy install command",
@@ -94,8 +119,8 @@ export function buildGuideTarget(installCommand) {
     };
   }
   return {
-    title: "hflow is not installed",
-    message: "herdr-flow 0.20.0 or later is not installed on this machine.",
+    title: "Set up hflow",
+    message: "Install herdr-flow 0.20.0+ with both panels, or set sourceDir in hflow.json and turn hflow off and on.",
     actions: [
       {
         label: "Dismiss",
