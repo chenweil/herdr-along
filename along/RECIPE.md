@@ -8,7 +8,7 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.35. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.36. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -17,8 +17,11 @@ want it different, build it again from here.
 ## Install
 
 Include both program icons on every full install. Run `sh install.sh` from
-this folder for a fresh install (POSIX shell and Python 3). If copying the
-layout and mods manually or updating an existing install, also run
+this folder for a fresh install (POSIX shell and Python 3). To update an
+existing install, run `sh install.sh --update`: it backs up the existing
+along layout and `mods/along-*` into `$HERDR_APP_HOME/along-backup-<stamp>/`,
+then replaces them and the icons while keeping other mods and custom
+`programs.json` entries. If copying the layout and mods manually, also run
 `sh program-icons/install.sh` against the same Herdr home or follow
 [the manual merge instructions](program-icons/README.md). Verify that
 both icon paths in `programs.json` resolve to PNGs in that home.
@@ -38,10 +41,10 @@ button, and Float controls and click-to-rename names in pane headers.
   28px status bar.
   On the right, a panel column 368px wide (min 280, max 900), hidden until a
   panel is opened, holding Files and Changes as a stack with Files in front.
-  `hflow` is an optional extra requiring `herdr-flow` 0.22.0 or later (reinstall both mods after upgrading): it adds
+  `hflow` is an optional extra requiring `herdr-flow` 0.22.1 or later (reinstall both mods after upgrading): it adds
   a third stack child (`hflow-progress`) and a 1px background refresh block
   (`hflow`, mod `hflow-status`, never a visible sidebar board) under
-  the spaces list. With herdr-flow 0.22.0+, `along-spaces` draws progress
+  the spaces list. With herdr-flow 0.22.1+, `along-spaces` draws progress
   badges from `shared("space.badges")` on space/worktree rows and publishes
   `shared("space.places")` (`linked`, `branch`, `cwd`). The layout declares
   one `hflow` switch option, off by
@@ -272,8 +275,9 @@ button, and Float controls and click-to-rename names in pane headers.
     they would squeeze the name, then the name drops leaving only the icon,
     then the rail hides the brand. When the `hflow` layout switch is on (and
     not during `herdr-app check`), it uses `./hflow-guide.js` to probe
-    `hflow --version` (0.22.0+) and the manifest, main and library files
-    for `hflow-status` and `hflow-progress`. When setup is incomplete, read
+    `hflow --version` (0.22.1+) and the manifest, main and library files
+    for `hflow-status` and `hflow-progress`, including matching `version`
+    fields in both `mod.json` manifests. When setup is incomplete, read
     `appHome()/hflow.json`. An absolute local `sourceDir` on macOS or Linux
     opens the `along-chrome` setup dialog showing the checkout and what will
     change. Only Install or Retry runs the fixed installer. Check the source

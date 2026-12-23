@@ -181,7 +181,7 @@ export default class AlongChrome extends View {
       .child(v_flex().id("hflow-details").flex_1().min_h(0).overflow_y_scrollbar().gap(8)
         .child(div().child("Run scripts/hflow install from this local checkout? This installs or replaces the CLI, agent skill and both Herdr panels."))
         .child(div().text_color(t.muted).child(sourceDir))
-        .child(div().text_color(t.muted).child("Requires Python 3.11+ and herdr-flow 0.22.0+ (reinstall both panels after upgrading)."))
+        .child(div().text_color(t.muted).child("Requires Python 3.11+ and herdr-flow 0.22.1+ (reinstall both panels after upgrading; update Along with sh along/install.sh --update if older than 0.4.36)."))
         .when(Boolean(this.installError), el => el.child(div().text_color(t.ansi1).child(this.installError))))
       .child(h_flex().justify_end().gap(8)
         .when(!this.installing, el => el.child(action("cancel", "Cancel", false, () => closeOverlay(overlay))))

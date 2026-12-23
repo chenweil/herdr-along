@@ -70,15 +70,19 @@ test("guide lifecycle self-heals after runtime becomes ready and is later remove
   assert.equal(d.showGuide, true);
 });
 
-test("probeHflowReady requires both hflow CLI and both panel file sets", async () => {
-  const makeHost = ({ cliCode = 0, cliThrows = false, modsCode = 0, platform = "macos" }) => ({
+test("probeHflowReady requires both hflow CLI, panel files, and matching mod versions", async () => {
+  const makeHost = ({ cliCode = 0, cliThrows = false, modsCode = 0, platform = "macos", modVersion = "0.22.1" }) => ({
     appHome: () => "/Users/test/.config/herdr-app",
     platform,
+    async readTextFile(path) {
+      assert.match(path, /\/mods\/hflow-(status|progress)\/mod\.json$/);
+      return JSON.stringify(modVersion === null ? { place: "none" } : { place: "none", version: modVersion });
+    },
     async exec(cmd, args) {
       if (cmd === "hflow") {
         assert.deepEqual(args, ["--version"]);
         if (cliThrows) throw new Error("ENOENT");
-        return { code: cliCode, stdout: "0.22.0", stderr: "" };
+        return { code: cliCode, stdout: "0.22.1", stderr: "" };
       }
       assert.equal(cmd, "sh");
       assert.equal(args[3], "/Users/test/.config/herdr-app/mods/hflow-status");
@@ -92,6 +96,11 @@ test("probeHflowReady requires both hflow CLI and both panel file sets", async (
   assert.equal(await probeHflowReady(makeHost({ cliCode: 0, modsCode: 1 })), false);
   assert.equal(await probeHflowReady(makeHost({ cliCode: 1, modsCode: 0 })), false);
   assert.equal(await probeHflowReady(makeHost({ cliThrows: true, modsCode: 0 })), false);
+  // 旧 mod 没有 version 字段或版本低于下限时也判未就绪，避免只升级一半。
+  assert.equal(await probeHflowReady(makeHost({ modVersion: null })), false);
+  assert.equal(await probeHflowReady(makeHost({ modVersion: "0.22.0" })), false);
+  assert.equal(await probeHflowReady(makeHost({ modVersion: "0.22.1" })), true);
+  assert.equal(await probeHflowReady(makeHost({ modVersion: "0.23.0" })), true);
 });
 
 test("readHflowConfig reads installCommand from appHome/hflow.json and handles missing/empty", async () => {
@@ -141,11 +150,13 @@ test("shouldScheduleRecheck only schedules 60s recheck when switch is on and run
 test("only supported release versions can make the CLI ready", async () => {
   for (const [stdout, ready] of [
     ["hflow 0.19.99", false], ["hflow 0.20.0\n", false], ["hflow 0.21.1", false],
-    ["hflow 0.22.0\n", true], ["0.22.0", true],
-    ["hflow 1.0.0", true], ["hflow unknown", false], ["0.22.0-rc.1", false],
+    ["hflow 0.22.0", false], ["hflow 0.22.1\n", true], ["0.22.1", true],
+    ["hflow 1.0.0", true], ["hflow unknown", false], ["0.22.1-rc.1", false],
   ]) {
     assert.equal(await probeHflowReady({
-      appHome: () => "/app", exec: async () => ({ code: 0, stdout }),
+      appHome: () => "/app",
+      readTextFile: async () => JSON.stringify({ version: "0.22.1" }),
+      exec: async (cmd) => cmd === "hflow" ? { code: 0, stdout } : { code: 0 },
     }), ready, stdout);
   }
 });

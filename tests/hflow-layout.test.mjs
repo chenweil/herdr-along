@@ -15,13 +15,13 @@ function findNode(node, id) {
   return null;
 }
 
-test("hflow layout option defaults to false and states herdr-flow 0.22.0 precondition", () => {
+test("hflow layout option defaults to false and states herdr-flow 0.22.1 precondition", () => {
   const opt = layout.options?.hflow;
   assert.ok(opt, "options.hflow must exist");
   assert.equal(opt.kind, "switch");
   assert.equal(opt.default, false);
   assert.match(opt.description, /herdr-flow/i);
-  assert.match(opt.description, /0\.22\.0/);
+  assert.match(opt.description, /0\.22\.1/);
   assert.match(opt.description, /install/i);
 });
 

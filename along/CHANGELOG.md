@@ -2,6 +2,20 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.36 - 2026-12-23
+
+- Verify herdr-flow version pairing instead of only file existence: Along now
+  requires herdr-flow 0.22.1+ and checks the `version` field in both
+  `hflow-status` and `hflow-progress` `mod.json` manifests. Old or half-upgraded
+  installs show the setup guide with a reinstall hint instead of silently
+  rendering the wrong UI.
+- Add `sh along/install.sh --update`: backs up the existing Along layout and
+  `mods/along-*` to `$HERDR_APP_HOME/along-backup-<timestamp>/`, then replaces
+  them (and refreshes the icons) while preserving other mods and custom
+  `programs.json` entries. Without `--update`, existing files are still
+  protected as before.
+- Every along mod manifest now carries the package `version`.
+
 ## 0.4.35 - 2026-12-23
 
 - Replace the 236px hflow sidebar board with compact progress badges at the end

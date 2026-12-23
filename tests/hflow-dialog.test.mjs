@@ -18,10 +18,11 @@ test("setup needs confirmation, can reopen after cancel, retries once and reveal
     run(name, { id }) { shown.push([name, id]); },
     shared: key => shared.get(key), setShared: (key, value) => shared.set(key, value),
     openOverlay: o => overlays.push(o), closeOverlay: () => overlays.pop(),
-    props: () => overlays.at(-1)?.props, readTextFile: async () => '{"sourceDir":"/checkout"}',
+    props: () => overlays.at(-1)?.props, readTextFile: async (path) =>
+      path.endsWith("hflow.json") ? '{"sourceDir":"/checkout"}' : '{"version":"0.22.1"}',
     notify() {}, theme() {}, updates() {}, settings() {},
     async exec(cmd) {
-      if (cmd === "hflow") return { code: ready ? 0 : 1, stdout: "hflow 0.22.0" };
+      if (cmd === "hflow") return { code: ready ? 0 : 1, stdout: "hflow 0.22.1" };
       if (cmd === "sh") return { code: 0 };
       assert.equal(cmd, "/checkout/scripts/hflow");
       if (++installs === 1) return { code: 2, stderr: "Install failed" };

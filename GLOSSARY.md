@@ -58,7 +58,7 @@ Progress badges on Spaces rows plus the right-hand `hflow-progress` panel that p
 _Avoid_: hflow panel, dashboard
 
 **hflow Ready**:
-`hflow` 0.20.0+ is on `PATH` and both hflow mods have their runtime files; only then may the **hflow Board** render.
+`hflow` 0.22.1+ is on `PATH`, both hflow mods have their runtime files, and both `mod.json` manifests declare a matching `version`; only then may the **hflow Board** render.
 _Avoid_: Installed, available
 
 **Install Command**:

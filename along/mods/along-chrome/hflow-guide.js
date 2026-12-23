@@ -3,6 +3,36 @@
 export const HFLOW_GUIDED_KEY = "along.hflow.guided";
 export const HFLOW_MOD_DIRS = ["hflow-status", "hflow-progress"];
 export const HFLOW_RECHECK_MS = 60_000;
+export const HFLOW_MIN_VERSION = "0.22.1";
+export const HFLOW_MIN_MOD_VERSION = "0.22.1";
+
+export function parseRelease(text) {
+  const match = /^(?:hflow\s+)?(\d+)\.(\d+)\.(\d+)$/.exec(String(text ?? "").trim());
+  return match ? match.slice(1).map(Number) : null;
+}
+
+export function releaseAtLeast(text, minimum) {
+  const found = parseRelease(text);
+  const floor = parseRelease(minimum);
+  if (!found || !floor) return false;
+  for (let i = 0; i < 3; i += 1) {
+    if (found[i] !== floor[i]) return found[i] > floor[i];
+  }
+  return true;
+}
+
+// 两个面板 mod 的清单必须带匹配版本的 version 字段：旧版没有字段，视为未就绪，
+// 避免 Along 与 herdr-flow 只升级一半。
+async function modVersionReady(host, dir) {
+  if (typeof host?.readTextFile !== "function") return false;
+  try {
+    const manifest = JSON.parse(await host.readTextFile(joinPath(dir, "mod.json")));
+    return typeof manifest?.version === "string"
+      && releaseAtLeast(manifest.version, HFLOW_MIN_MOD_VERSION);
+  } catch {
+    return false;
+  }
+}
 
 // 纯判定：输入开关值（undefined / true / false）、探测结果（true / false / null）、
 // 已引导标志（boolean），输出是否启用、是否弹出引导、是否清除已引导标志。
@@ -26,15 +56,14 @@ export function joinPath(base, ...parts) {
   return [cleanBase, ...cleanParts].join(sep);
 }
 
-// 检查 CLI 最低版本和两个面板的运行文件。
+// 检查 CLI 最低版本、两个面板的运行文件和 mod.json 版本。
 export async function probeHflowReady(host) {
   const home = host?.appHome?.();
   if (!home || typeof host?.exec !== "function") return false;
 
   try {
     const res = await host.exec("hflow", ["--version"]);
-    const version = /^(?:hflow\s+)?(\d+)\.(\d+)\.\d+$/.exec(res?.stdout?.trim());
-    if (res?.code !== 0 || !version || (Number(version[1]) === 0 && Number(version[2]) < 22)) return false;
+    if (res?.code !== 0 || !releaseAtLeast(res?.stdout, HFLOW_MIN_VERSION)) return false;
   } catch {
     return false;
   }
@@ -51,18 +80,20 @@ export async function probeHflowReady(host) {
         }
       }`;
       const res = await host.exec("powershell", ["-NoProfile", "-Command", cmd]);
-      return res?.code === 0;
-    }
-    const res = await host.exec("sh", ["-c", `
+      if (res?.code !== 0) return false;
+    } else {
+      const res = await host.exec("sh", ["-c", `
       for dir do
         for file in mod.json main.js lib.js; do
           test -f "$dir/$file" || exit 1
         done
       done`, "hflow-probe", statusDir, progressDir]);
-    return res?.code === 0;
+      if (res?.code !== 0) return false;
+    }
   } catch {
     return false;
   }
+  return await modVersionReady(host, statusDir) && await modVersionReady(host, progressDir);
 }
 
 // Only the local app configuration can supply a checkout. installCommand stays copy-only.
@@ -93,7 +124,7 @@ export async function installHflow(host, confirmedDir, enabled) {
     throw new Error(result.stderr?.trim() || result.stdout?.trim() || `Installer exited with code ${result.code}.`);
   }
   if (!await probeHflowReady(host)) {
-    throw new Error("Setup could not verify hflow 0.22.0+ on PATH and both panels. Check Herdr’s PATH and your Python version.");
+    throw new Error("Setup could not verify hflow 0.22.1+ on PATH and both panels (manifest versions >= 0.22.1). Update Along with sh along/install.sh --update if it is older than 0.4.36. Check Herdr’s PATH and your Python version.");
   }
 }
 
@@ -103,7 +134,7 @@ export function buildGuideTarget(installCommand) {
   if (cmd) {
     return {
       title: "Set up hflow",
-      message: "Install herdr-flow 0.22.0 or later and reinstall both panels. Progress badges will appear automatically.",
+      message: "Along 0.4.36+ needs herdr-flow 0.22.1+ with both panels reinstalled. Update Along with sh along/install.sh --update if it is older, then run the copied herdr-flow install command. Progress badges will appear automatically.",
       actions: [
         {
           label: "Copy install command",
@@ -120,7 +151,7 @@ export function buildGuideTarget(installCommand) {
   }
   return {
     title: "Set up hflow",
-    message: "Install herdr-flow 0.22.0+ and reinstall both panels, or set sourceDir in hflow.json and turn hflow off and on.",
+    message: "Install or update Along 0.4.36+ and herdr-flow 0.22.1+ with both panels: update Along with sh along/install.sh --update and reinstall both panels, or set sourceDir in hflow.json and turn hflow off and on.",
     actions: [
       {
         label: "Dismiss",

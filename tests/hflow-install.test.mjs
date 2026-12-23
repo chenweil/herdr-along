@@ -7,10 +7,10 @@ function fixture(config = { sourceDir }) {
   const calls = [];
   const host = {
     appHome: () => "/app home", platform: "macos", calls,
-    readTextFile: async () => JSON.stringify(config),
+    readTextFile: async (path) => path.endsWith("hflow.json") ? JSON.stringify(config) : '{"version":"0.22.1"}',
     async exec(cmd, args, opts) {
       calls.push({ cmd, args, opts });
-      if (cmd === "hflow") return { code: 0, stdout: "hflow 0.22.0" };
+      if (cmd === "hflow") return { code: 0, stdout: "hflow 0.22.1" };
       if (cmd === "sh") return { code: 0 };
       return { code: 0, stdout: '{"version":"0.21.1"}' };
     },

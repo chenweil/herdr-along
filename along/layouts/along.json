@@ -5,7 +5,7 @@
     "hflow": {
       "kind": "switch",
       "label": "hflow",
-      "description": "Show hflow progress badges in Spaces and the hflow progress panel. If herdr-flow 0.22.0 or later is missing, open the installation guide.",
+      "description": "Show hflow progress badges in Spaces and the hflow progress panel. If herdr-flow 0.22.1 or later is missing or older, open the installation guide.",
       "default": false,
       "set": {
         "off": {
