@@ -802,6 +802,114 @@ export default class Spaces extends View {
     return [...urgent, ...list];
   }
 
+  // Generic per-space places for row badges: linked tells a worktree apart from
+  // its main checkout before badges are placed on it. Published only on change
+  // because setShared re-renders every mod.
+  publishPlaces(sp, ps) {
+    const places = {};
+    for (const s of sp) {
+      if (!s || s.id == null || s.machine != null) continue;
+      const key = where(s, ps);
+      const g = key in this.git ? this.git[key] : undefined;
+      places[s.id] = {
+        linked: g === undefined ? null : Boolean(g?.linked),
+        branch: g?.branch ?? null,
+        cwd: place(s, ps) ?? null,
+      };
+    }
+    const json = JSON.stringify(places);
+    if (json !== this.placesJson) {
+      this.placesJson = json;
+      setShared("space.places", places);
+    }
+  }
+
+  // Generic trailing row badge supplied by any mod via shared("space.badges"):
+  // { text, tone, tooltip, panel, stack?, container? }. Clicking switches to the
+  // row's space and opens the described panel without running row mouse handlers.
+  // True when this badge's panel is already on screen for the active space, so
+  // clicking the badge again can close it instead of doing nothing.
+  badgeOpen(w, b) {
+    const active = spaces().find((s) => s && s.active);
+    if (!active || active.id !== w.id) return false;
+    const root = layout();
+    const container = typeof b.container === "string" && b.container ? b.container : "panel";
+    const panel = find(root, container);
+    if (!panel || panel.hidden) return false;
+    const stack = typeof b.stack === "string" && b.stack ? b.stack : "panel-body";
+    return find(root, stack)?.active === b.panel;
+  }
+
+  openBadge(w, b, cx) {
+    cx.stop_propagation();
+    if (!b || typeof b.panel !== "string" || !b.panel) return;
+    const container = typeof b.container === "string" && b.container ? b.container : "panel";
+    if (this.badgeOpen(w, b)) {
+      run("layout.hide", { id: container });
+      return;
+    }
+    setShared("space.panelIntent", {
+      space: w.id, panel: b.panel,
+      stack: typeof b.stack === "string" ? b.stack : null,
+      container: typeof b.container === "string" ? b.container : null,
+      cwd: place(w, panes()) || null,
+      at: Date.now(),
+    });
+    run("space.select", { id: w.id });
+    if (typeof b.stack === "string" && b.stack) run("layout.select", { stack: b.stack, child: b.panel });
+    run("layout.show", { id: b.panel });
+    if (typeof b.container === "string" && b.container) run("layout.show", { id: b.container });
+  }
+
+  rowBadge(w) {
+    const badges = shared("space.badges");
+    const b = badges && typeof badges === "object" ? badges[w.id] : null;
+    return b && typeof b.text === "string" && b.text ? b : null;
+  }
+
+  badgeColor(b, t) {
+    return b.tone === "healthy" ? t.ansi2
+      : b.tone === "needs_human" ? t.blocked
+        : b.tone === "degraded" ? t.ansi3
+          : b.tone === "read_error" ? t.ansi1 : t.muted;
+  }
+
+  badgeChip(w, t) {
+    const b = this.rowBadge(w);
+    if (!b) return null;
+    const color = this.badgeColor(b, t);
+    return div().id(`space-badge-${w.id}`).flex_none().h(18).px(5).gap(4).rounded(4)
+      .flex().items_center()
+      .text_size(10).font_semibold().text_color(color)
+      .bg(color + "1a")
+      .cursor_pointer()
+      .role("button")
+      .accessibility_label(typeof b.tooltip === "string" && b.tooltip ? `${w.name}: ${b.tooltip.split("\n")[0]}` : `${w.name}: ${b.text}`)
+      .tooltip(typeof b.tooltip === "string" && b.tooltip ? b.tooltip : b.text)
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_mouse_up("left", (_e, cx) => cx.stop_propagation())
+      .on_click((_e, cx) => this.openBadge(w, b, cx))
+      .child(div().size(5).rounded(2.5).bg(color))
+      .child(b.text);
+  }
+
+  // The compact rail has no room for the text chip: keep a clickable tone dot
+  // in the corner so the progress panel stays reachable on a narrow sidebar.
+  railBadge(w, t) {
+    const b = this.rowBadge(w);
+    if (!b) return null;
+    const color = this.badgeColor(b, t);
+    const label = typeof b.tooltip === "string" && b.tooltip ? `${w.name}: ${b.tooltip.split("\n")[0]}` : `${w.name}: ${b.text}`;
+    return div().id(`space-rail-badge-${w.id}`).absolute().top(1).right(1)
+      .size(10).rounded(5).flex().items_center().justify_center()
+      .cursor_pointer().role("button").accessibility_label(label)
+      .tooltip(typeof b.tooltip === "string" && b.tooltip ? b.tooltip : b.text)
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_mouse_up("left", (_e, cx) => cx.stop_propagation())
+      .on_click((_e, cx) => this.openBadge(w, b, cx))
+      .child(div().size(5).rounded(2.5).bg(color));
+  }
+
   // Only what's unusual, after the name: "herdr \u00b7 spike \u21912 \u21931". The repo or
   // branch goes when the name already says it (a worktree is named after its branch),
   // and master/main go: nearly every space is on one. When the row is full, it
@@ -834,6 +942,7 @@ export default class Spaces extends View {
     const hasKids = (this.bySpace.get(w.id) ?? []).length > 0;
     const need = this.needCount(w.id);
     const needColor = stateColor(t, "blocked");
+    const badge = this.badgeChip(w, t);
     return v_flex()
       .relative()
       .id(`space-${w.id}`)
@@ -900,7 +1009,8 @@ export default class Spaces extends View {
               cx.notify();
             })
             .child(svg(`mods/workspace-chrome/chevron-${this.spaceFolded.has(w.id) ? "right" : "down"}.svg`).size(11))))
-          .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1()),
+          .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1())
+          .when(Boolean(badge), (el) => el.child(badge)),
       );
   }
 
@@ -917,8 +1027,10 @@ export default class Spaces extends View {
     for (let n = 0; n < marks.length; n += 4) rows.push(marks.slice(n, n + 4));
     // The rail has no background block behind a space's number: the number's
     // colour alone says which space is active, and the marks below stay.
+    const badge = this.railBadge(w, t);
     return railCell(v_flex()
       .id(`space-${w.id}`)
+      .relative()
       .w(RAIL_CELL)
       .h(rows.length > 1 ? 34 : 26)
       .on_click(() => run("space.select", { id: w.id }))
@@ -934,7 +1046,8 @@ export default class Spaces extends View {
         .pb(3)
         .gap(2)
         .items_center()
-        .children(rows.map((row) => h_flex().flex_none().gap(2).items_center().justify_center().children(row))))));
+        .children(rows.map((row) => h_flex().flex_none().gap(2).items_center().justify_center().children(row)))))
+      .when(Boolean(badge), (el) => el.child(badge)));
   }
 
   render() {
@@ -1046,6 +1159,7 @@ export default class Spaces extends View {
     for (const a of this.orphans) addUrgent(a, a.space_name ?? "");
     this.urgent.sort((x, y) => stateRank(y.agent.status) - stateRank(x.agent.status));
     setAgentOrder([...sp.flatMap(s => this.bySpace.get(s.id) ?? []), ...this.orphans].map(a => a.address));
+    this.publishPlaces(sp, panes());
     const list = this.grouped(t, collapsed);
     // Bring the active space into view when it, or its place in the list, changes; a row already in view stays put.
     const active = sp.find(p => p.active)?.id;

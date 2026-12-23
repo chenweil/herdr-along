@@ -16,3 +16,8 @@ success. A failed install can leave partial files and can be retried.
 The public layout carries no private path. The existing `installCommand`
 remains copy-only. Cancel dismisses the dialog, and turning the switch
 off and back on requests setup again. Off keeps the runtime and ledger.
+
+> Update (Along 0.4.35): the sidebar `hflow` block is now a 1px background refresh
+> slot rather than a visible board. Readiness still shows it (`layout.show`) so
+> Herdr starts its copy and keeps its timers alive while hidden; the visible UI
+> lives in `along-spaces` row badges and the `hflow-progress` stack child.

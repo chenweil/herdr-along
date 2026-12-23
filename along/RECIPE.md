@@ -8,7 +8,7 @@ under the space's own row, one list with a state mark per agent.
 
 ![Along](preview.png)
 
-Version 0.4.34. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 0.4.35. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This file is the brief: enough to build Along from an empty folder. The
 files next to it are one build of it. If they don't work on your Herdr, or you
@@ -38,9 +38,13 @@ button, and Float controls and click-to-rename names in pane headers.
   28px status bar.
   On the right, a panel column 368px wide (min 280, max 900), hidden until a
   panel is opened, holding Files and Changes as a stack with Files in front.
-  `hflow` is an optional extra requiring `herdr-flow` 0.20.0 or later: it adds
-  a third stack child (`hflow-progress`) and a sidebar board (`hflow`) under
-  the spaces list. The layout declares one `hflow` switch option, off by
+  `hflow` is an optional extra requiring `herdr-flow` 0.22.0 or later (reinstall both mods after upgrading): it adds
+  a third stack child (`hflow-progress`) and a 1px background refresh block
+  (`hflow`, mod `hflow-status`, never a visible sidebar board) under
+  the spaces list. With herdr-flow 0.22.0+, `along-spaces` draws progress
+  badges from `shared("space.badges")` on space/worktree rows and publishes
+  `shared("space.places")` (`linked`, `branch`, `cwd`). The layout declares
+  one `hflow` switch option, off by
   default: `off` hides both `hflow` and `hflow-progress` (so the right panel
   falls back to Files). Both nodes start hidden. Leave `set.on` absent so
   Herdr can enable the switch on a fresh machine. Once ready, Along shows
@@ -268,7 +272,7 @@ button, and Float controls and click-to-rename names in pane headers.
     they would squeeze the name, then the name drops leaving only the icon,
     then the rail hides the brand. When the `hflow` layout switch is on (and
     not during `herdr-app check`), it uses `./hflow-guide.js` to probe
-    `hflow --version` (0.20.0+) and the manifest, main and library files
+    `hflow --version` (0.22.0+) and the manifest, main and library files
     for `hflow-status` and `hflow-progress`. When setup is incomplete, read
     `appHome()/hflow.json`. An absolute local `sourceDir` on macOS or Linux
     opens the `along-chrome` setup dialog showing the checkout and what will
@@ -340,6 +344,13 @@ button, and Float controls and click-to-rename names in pane headers.
     space or a matching space on the terminal's own machine (creating one via
     `space.new` only when that machine has none), waits for the space to settle,
     and runs `terminal.keep` with `place: "tab"`, notifying on failure.
+    Generic row badges: publishes `space.places` (`linked`, `branch`, `cwd`,
+    only when changed) and renders `space.badges[spaceId]` (`text`, `tone`,
+    `tooltip`, `panel`, `stack`, `container`) at the end of wide rows and a
+    clickable tone dot on the compact rail. Clicking either stops propagation,
+    records `space.panelIntent`, runs `space.select` then selects/shows the
+    panel (and its `stack`/`container`) so `along-tabs` restores that panel
+    instead of the space's remembered one.
   - `along-agents/` — the shipped `agents` mod without the expand button that
     used to sit at the bottom of the compact rail. No longer mounted by the
     layout; kept in the repo for reference and possible return.

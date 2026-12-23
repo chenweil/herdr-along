@@ -2,6 +2,25 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.35 - 2026-12-23
+
+- Replace the 236px hflow sidebar board with compact progress badges at the end
+  of space and worktree rows. `along-spaces` publishes generic `space.places`
+  (`linked`, `branch`, `cwd`) and renders `space.badges` entries (`text`, `tone`,
+  `tooltip`, `panel`, `stack`, `container`) without hflow-specific fields.
+- Clicking a row badge switches to that space and opens the badge's panel in
+  the right-hand panel; `along-tabs` honours that panel intent over the space's
+  remembered panel. Clicking a space row itself still only switches spaces.
+  On the compact rail the badge stays reachable as a clickable tone dot.
+  Clicking the badge again while its panel is already shown for the active
+  space hides that panel instead.
+- Keep `hflow-status` mounted as a 1px background refresh slot (`hidden` by
+  default, shown by `along-chrome` once the hflow probe is ready) so its board
+  polling keeps running without a visible left-hand board.
+- Require herdr-flow 0.22.0+ (the version that removed the sidebar board and
+  publishes `space.badges`); older herdr-flow plus this Along would leave the
+  sidebar blank. Reinstall both mods after upgrading.
+
 ## 0.4.34 - 2026-12-23
 
 - Enable the hflow switch on a fresh install without either panel. Along

@@ -78,7 +78,7 @@ test("probeHflowReady requires both hflow CLI and both panel file sets", async (
       if (cmd === "hflow") {
         assert.deepEqual(args, ["--version"]);
         if (cliThrows) throw new Error("ENOENT");
-        return { code: cliCode, stdout: "0.20.0", stderr: "" };
+        return { code: cliCode, stdout: "0.22.0", stderr: "" };
       }
       assert.equal(cmd, "sh");
       assert.equal(args[3], "/Users/test/.config/herdr-app/mods/hflow-status");
@@ -140,8 +140,9 @@ test("shouldScheduleRecheck only schedules 60s recheck when switch is on and run
 
 test("only supported release versions can make the CLI ready", async () => {
   for (const [stdout, ready] of [
-    ["hflow 0.19.99", false], ["hflow 0.20.0\n", true], ["0.21.1", true],
-    ["hflow 1.0.0", true], ["hflow unknown", false], ["0.20.0-rc.1", false],
+    ["hflow 0.19.99", false], ["hflow 0.20.0\n", false], ["hflow 0.21.1", false],
+    ["hflow 0.22.0\n", true], ["0.22.0", true],
+    ["hflow 1.0.0", true], ["hflow unknown", false], ["0.22.0-rc.1", false],
   ]) {
     assert.equal(await probeHflowReady({
       appHome: () => "/app", exec: async () => ({ code: 0, stdout }),

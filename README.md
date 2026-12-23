@@ -25,7 +25,7 @@ Two packages, one repo:
 
 | Folder | Kind | Version | What it is |
 | --- | --- | --- | --- |
-| [`along/`](along/) | layout | 0.4.34 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
+| [`along/`](along/) | layout | 0.4.35 | The complete Along window: Files, Changes, Machines, explicit pane floating controls and pane renaming. Start here. |
 | [`along-panels/`](along-panels/) | mod | 0.4.29 | Four mods without a layout, for a window you already arranged. Files and Changes carry their own Machines button. Files docks on the right; Changes is there for you to place. |
 
 Each folder has its own `RECIPE.md` (the brief another agent builds it from)
@@ -81,11 +81,11 @@ that shows `along-files` to your layout.
 Choose `along/` when you want the complete layout. Choose `along-panels/` when
 you already have a layout and only want the Files, Changes and Machines tools.
 
-## Optional hflow board
+## Optional hflow progress badges and panel
 
 On macOS or Linux, set `sourceDir` in `$HERDR_APP_HOME/hflow.json`
 (default `~/.config/herdr-app/hflow.json`) to the absolute path of a trusted
-local herdr-flow checkout. Use Python 3.11+ and herdr-flow 0.20.0+.
+local herdr-flow checkout. Use Python 3.11+ and herdr-flow 0.22.0+. Reinstall both mods after upgrading herdr-flow.
 
 ```json
 { "sourceDir": "/absolute/path/to/herdr-flow" }
@@ -93,8 +93,12 @@ local herdr-flow checkout. Use Python 3.11+ and herdr-flow 0.20.0+.
 
 Turn on **Settings → Look → Layout → hflow**. If setup is needed, review
 the path and choose **Install**. The checkout's installer can replace the
-CLI, agent skill and both panel copies. Along checks the result and shows
-the board. **Cancel** leaves the switch on for manual installation. Turn it
+CLI, agent skill and both mod copies. Along checks the result and enables
+the background refresh slot. When herdr-flow 0.22.0+ is installed, Spaces
+shows compact progress badges at row ends: main checkouts show a summary
+(`done/total`), and worktrees show a ticket badge only when it clearly
+matches that worktree. Clicking a badge switches to that space and opens
+the progress panel on the right. **Cancel** leaves the switch on for manual installation. Turn it
 off and on again to reopen setup. Turning it off preserves workflow data.
 
 Without a supported local path, Along shows manual instructions. An optional

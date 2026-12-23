@@ -14,14 +14,14 @@ test("setup needs confirmation, can reopen after cancel, retries once and reveal
   const api = {
     appHome: () => "/app", checking: () => false, window: () => ({ platform: "macos" }),
     layoutOptions: () => ({ hflow: enabled }),
-    layout: () => ({ children: ["hflow", "hflow-progress"].map(id => ({ id, hidden: true })) }),
+    layout: () => ({ children: [{ id: "hflow", hidden: true, size: { px: 1 } }, { id: "hflow-progress", hidden: true }] }),
     run(name, { id }) { shown.push([name, id]); },
     shared: key => shared.get(key), setShared: (key, value) => shared.set(key, value),
     openOverlay: o => overlays.push(o), closeOverlay: () => overlays.pop(),
     props: () => overlays.at(-1)?.props, readTextFile: async () => '{"sourceDir":"/checkout"}',
     notify() {}, theme() {}, updates() {}, settings() {},
     async exec(cmd) {
-      if (cmd === "hflow") return { code: ready ? 0 : 1, stdout: "hflow 0.21.1" };
+      if (cmd === "hflow") return { code: ready ? 0 : 1, stdout: "hflow 0.22.0" };
       if (cmd === "sh") return { code: 0 };
       assert.equal(cmd, "/checkout/scripts/hflow");
       if (++installs === 1) return { code: 2, stderr: "Install failed" };

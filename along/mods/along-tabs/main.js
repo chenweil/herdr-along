@@ -26,6 +26,26 @@ export default class Tabs extends View {
     if (space.id !== this.space) {
       const first = this.space === undefined;
       this.space = space.id; this.pending = null;
+      // A row badge (or another mod) may ask to open a specific panel in the
+      // space it switches to; that beats the space's remembered panel.
+      const intent = shared("space.panelIntent");
+      const intentAt = intent && intent.space === space.id && typeof intent.at === "number" ? intent.at : 0;
+      const intentWant = intentAt > (this.lastIntentAt ?? 0) && Date.now() - intentAt < 10000
+        && typeof intent.panel === "string" ? intent.panel : null;
+      if (intentWant) {
+        this.lastIntentAt = intentAt;
+        this.pending = { want: intentWant, until: Date.now() + 1000 };
+        this.panels[space.id] = intentWant;
+        localStorage.setItem("panels", JSON.stringify(this.panels));
+        if (intentWant !== now) {
+          const stack = typeof intent.stack === "string" && intent.stack ? intent.stack : "panel-body";
+          run("layout.select", { stack, child: intentWant });
+          run("layout.show", { id: intentWant });
+          const container = typeof intent.container === "string" && intent.container ? intent.container : "panel";
+          run("layout.show", { id: container });
+        }
+        return;
+      }
       if (!(first && !(space.id in this.panels))) {
         const stored = this.panels[space.id] ?? null, want = enabled.includes(stored) ? stored : null;
         if (want !== now) {

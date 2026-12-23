@@ -5,7 +5,7 @@
     "hflow": {
       "kind": "switch",
       "label": "hflow",
-      "description": "Show the hflow board. If herdr-flow 0.20.0 or later is missing, open the installation guide.",
+      "description": "Show hflow progress badges in Spaces and the hflow progress panel. If herdr-flow 0.22.0 or later is missing, open the installation guide.",
       "default": false,
       "set": {
         "off": {
@@ -78,9 +78,10 @@
               "type": "block",
               "hidden": true,
               "size": {
-                "px": 236
+                "px": 1
               },
               "min": 0,
+              "max": 1,
               "content": {
                 "mod": "hflow-status"
               }

@@ -53,8 +53,8 @@ _Avoid_: Helper, child terminal
 The layout option that decides whether Along shows the **hflow Board**; on lets it run, off hides it and stops its work. If setup is needed, Along offers installation from a configured local checkout. Only an explicit confirmation starts it.
 _Avoid_: Plugin toggle, feature flag
 
-**hflow Board**:
-The sidebar block and the progress panel that project hflow's state; they hold no state of their own.
+**hflow Board**（0.4.35 起为行徽标 + 进度面板）:
+Progress badges on Spaces rows plus the right-hand `hflow-progress` panel that project hflow's state; they hold no state of their own. The `hflow` sidebar block is only a 1px background refresh slot.
 _Avoid_: hflow panel, dashboard
 
 **hflow Ready**:

@@ -34,7 +34,7 @@ export async function probeHflowReady(host) {
   try {
     const res = await host.exec("hflow", ["--version"]);
     const version = /^(?:hflow\s+)?(\d+)\.(\d+)\.\d+$/.exec(res?.stdout?.trim());
-    if (res?.code !== 0 || !version || (Number(version[1]) === 0 && Number(version[2]) < 20)) return false;
+    if (res?.code !== 0 || !version || (Number(version[1]) === 0 && Number(version[2]) < 22)) return false;
   } catch {
     return false;
   }
@@ -93,7 +93,7 @@ export async function installHflow(host, confirmedDir, enabled) {
     throw new Error(result.stderr?.trim() || result.stdout?.trim() || `Installer exited with code ${result.code}.`);
   }
   if (!await probeHflowReady(host)) {
-    throw new Error("Setup could not verify hflow 0.20.0+ on PATH and both panels. Check Herdr’s PATH and your Python version.");
+    throw new Error("Setup could not verify hflow 0.22.0+ on PATH and both panels. Check Herdr’s PATH and your Python version.");
   }
 }
 
@@ -103,7 +103,7 @@ export function buildGuideTarget(installCommand) {
   if (cmd) {
     return {
       title: "Set up hflow",
-      message: "Install herdr-flow 0.20.0 or later with both panels. The board will appear automatically.",
+      message: "Install herdr-flow 0.22.0 or later and reinstall both panels. Progress badges will appear automatically.",
       actions: [
         {
           label: "Copy install command",
@@ -120,7 +120,7 @@ export function buildGuideTarget(installCommand) {
   }
   return {
     title: "Set up hflow",
-    message: "Install herdr-flow 0.20.0+ with both panels, or set sourceDir in hflow.json and turn hflow off and on.",
+    message: "Install herdr-flow 0.22.0+ and reinstall both panels, or set sourceDir in hflow.json and turn hflow off and on.",
     actions: [
       {
         label: "Dismiss",

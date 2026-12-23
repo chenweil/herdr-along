@@ -35,13 +35,16 @@ function hflowHost() {
   return { exec, readTextFile, appHome, platform: window()?.platform };
 }
 
-// Both nodes start hidden so Settings can enable hflow before its mods exist.
+// `hflow` is a 1px background refresh slot (never a visible sidebar board);
+// `hflow-progress` starts hidden so Settings can enable hflow before its mods exist.
 // Revealing the stack child leaves Files / Changes and the panel itself alone.
 function showHflow() {
   const root = layout();
   for (const id of ["hflow", "hflow-progress"]) {
     if (find(root, id)?.hidden) run("layout.show", { id });
   }
+  const slot = find(root, "hflow");
+  if (slot && slot.size?.px !== 1) run("layout.resize", { id: "hflow", px: 1 });
 }
 
 export default class AlongChrome extends View {
@@ -178,7 +181,7 @@ export default class AlongChrome extends View {
       .child(v_flex().id("hflow-details").flex_1().min_h(0).overflow_y_scrollbar().gap(8)
         .child(div().child("Run scripts/hflow install from this local checkout? This installs or replaces the CLI, agent skill and both Herdr panels."))
         .child(div().text_color(t.muted).child(sourceDir))
-        .child(div().text_color(t.muted).child("Requires Python 3.11+ and herdr-flow 0.20.0+."))
+        .child(div().text_color(t.muted).child("Requires Python 3.11+ and herdr-flow 0.22.0+ (reinstall both panels after upgrading)."))
         .when(Boolean(this.installError), el => el.child(div().text_color(t.ansi1).child(this.installError))))
       .child(h_flex().justify_end().gap(8)
         .when(!this.installing, el => el.child(action("cancel", "Cancel", false, () => closeOverlay(overlay))))

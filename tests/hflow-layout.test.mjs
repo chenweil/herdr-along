@@ -15,14 +15,21 @@ function findNode(node, id) {
   return null;
 }
 
-test("hflow layout option defaults to false and states herdr-flow 0.20.0 precondition", () => {
+test("hflow layout option defaults to false and states herdr-flow 0.22.0 precondition", () => {
   const opt = layout.options?.hflow;
   assert.ok(opt, "options.hflow must exist");
   assert.equal(opt.kind, "switch");
   assert.equal(opt.default, false);
   assert.match(opt.description, /herdr-flow/i);
-  assert.match(opt.description, /0\.20\.0/);
+  assert.match(opt.description, /0\.22\.0/);
   assert.match(opt.description, /install/i);
+});
+
+test("hflow sidebar node is a 1px background refresh slot, not a sidebar board", () => {
+  const node = findNode(layout, "hflow");
+  assert.equal(node.content?.mod, "hflow-status");
+  assert.deepEqual(node.size, { px: 1 });
+  assert.equal(node.max, 1);
 });
 
 test("hflow off branch hides both hflow sidebar block and hflow-progress right panel block", () => {
