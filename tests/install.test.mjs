@@ -48,6 +48,8 @@ test("update backs up and replaces existing Along files, preserving other mods a
   writeFileSync(join(home, "mods/along-spaces/stale.js"), "stale");
   mkdirSync(join(home, "mods/unrelated"), { recursive: true });
   writeFileSync(join(home, "mods/unrelated/main.js"), "keep me");
+  mkdirSync(join(home, "mods/along-local-fixture"), { recursive: true });
+  writeFileSync(join(home, "mods/along-local-fixture/main.js"), "keep along custom");
 
   const out = install("install.sh", "--update");
   assert.match(String(out), /Backed up existing Along files to/);
@@ -64,6 +66,7 @@ test("update backs up and replaces existing Along files, preserving other mods a
     readFileSync(new URL("../along/mods/along-spaces/main.js", import.meta.url), "utf8"));
   assert.equal(existsSync(join(home, "mods/along-spaces/stale.js")), false, "旧 mod 的陈旧文件应清掉");
   assert.equal(readFileSync(join(home, "mods/unrelated/main.js"), "utf8"), "keep me");
+  assert.equal(readFileSync(join(home, "mods/along-local-fixture/main.js"), "utf8"), "keep along custom");
   const { programs } = JSON.parse(readFileSync(config));
   assert.deepEqual(programs.other, { name: "Other" });
   assert.equal(programs.codebuddy.run[0], "my-buddy");

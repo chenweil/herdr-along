@@ -59,9 +59,10 @@ sh program-icons/install.sh
 mkdir -p "$HERDR_APP_HOME/layouts" "$HERDR_APP_HOME/mods"
 if [ "$update" -eq 1 ]; then
   # Remove shipped mod copies (already backed up above) so stale files do not linger.
-  for dir in "$HERDR_APP_HOME"/mods/along-*; do
-    if [ -e "$dir" ] || [ -L "$dir" ]; then
-      rm -rf "$dir"
+  for src in mods/along-*; do
+    dest="$HERDR_APP_HOME/$src"
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      rm -rf "$dest"
     fi
   done
 fi
