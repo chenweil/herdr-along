@@ -2,6 +2,14 @@
 
 Earlier builds did not carry a version number; this log starts at 0.3.0.
 
+## 0.4.37 - 2026-12-24
+
+- Fix `sh along/install.sh --update` deleting the wrong mods: the update step now
+  removes only the mod directories this package actually ships, instead of every
+  `mods/along-*` directory. A locally written mod whose name starts with `along-`
+  (for example `mods/along-custom`) now survives an Along upgrade. Other mods and
+  custom `programs.json` entries were and still are preserved.
+
 ## 0.4.36 - 2026-12-23
 
 - Verify herdr-flow version pairing instead of only file existence: Along now
